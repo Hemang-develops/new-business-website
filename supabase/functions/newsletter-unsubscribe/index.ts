@@ -51,32 +51,31 @@ Deno.serve(async (request) => {
     const body = await request.json();
     const action = String(body?.action || "lookup");
     const token = String(body?.token || "").trim();
-    const supabase = getAdminClient();
-
-    let email = normalizeEmail(body?.email);
-    let tokenRow: Record<string, unknown> | null = null;
-
-    if (token) {
-      const { data, error } = await supabase
-        .from("storefront_newsletter_unsubscribe_tokens")
-        .select("*")
-        .eq("token", token)
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) {
-        return json(404, { error: "This unsubscribe link is invalid or expired." });
-      }
-      if (data.expires_at && new Date(String(data.expires_at)).getTime() < Date.now()) {
-        return json(410, { error: "This unsubscribe link has expired." });
-      }
-
-      tokenRow = data;
-      email = normalizeEmail(data.normalized_email);
+    if (action !== "lookup" && action !== "confirm") {
+      return json(400, { error: "Invalid unsubscribe action." });
+    }
+    if (!token) {
+      return json(400, { error: "A valid unsubscribe token is required." });
     }
 
+    const supabase = getAdminClient();
+    const { data: tokenRow, error: tokenError } = await supabase
+      .from("storefront_newsletter_unsubscribe_tokens")
+      .select("id,email,normalized_email,broadcast_id,used_at,expires_at")
+      .eq("token", token)
+      .maybeSingle();
+
+    if (tokenError) throw tokenError;
+    if (!tokenRow) {
+      return json(404, { error: "This unsubscribe link is invalid or expired." });
+    }
+    if (tokenRow.expires_at && new Date(String(tokenRow.expires_at)).getTime() < Date.now()) {
+      return json(410, { error: "This unsubscribe link has expired." });
+    }
+
+    const email = normalizeEmail(tokenRow.normalized_email);
     if (!email) {
-      return json(400, { error: "Missing email for unsubscribe." });
+      return json(400, { error: "The unsubscribe token has no associated email." });
     }
 
     const hasTransactions = await hasTransactionalRelationship(supabase, email);
@@ -86,38 +85,39 @@ Deno.serve(async (request) => {
         ok: true,
         email,
         hasTransactions,
-        alreadyUsed: Boolean(tokenRow?.used_at),
+        alreadyUsed: Boolean(tokenRow.used_at),
       });
     }
 
     const now = new Date().toISOString();
-    await supabase.from("storefront_newsletter_suppressions").upsert({
+    const { error: suppressionError } = await supabase.from("storefront_newsletter_suppressions").upsert({
       email,
       normalized_email: email,
       reason: "unsubscribe",
       source: token ? "unsubscribe_link" : "manual",
       metadata: {
-        token_id: tokenRow?.id || null,
-        broadcast_id: tokenRow?.broadcast_id || null,
+        token_id: tokenRow.id,
+        broadcast_id: tokenRow.broadcast_id || null,
         hasTransactions,
       },
       updated_at: now,
     }, { onConflict: "normalized_email" });
+    if (suppressionError) throw suppressionError;
 
-    await supabase.from("storefront_newsletter_subscriptions").upsert({
+    const { error: subscriptionError } = await supabase.from("storefront_newsletter_subscriptions").upsert({
       email,
       normalized_email: email,
       status: "unsubscribed",
       unsubscribed_at: now,
       updated_at: now,
     }, { onConflict: "normalized_email" });
+    if (subscriptionError) throw subscriptionError;
 
-    if (token) {
-      await supabase
-        .from("storefront_newsletter_unsubscribe_tokens")
-        .update({ used_at: now })
-        .eq("token", token);
-    }
+    const { error: tokenUpdateError } = await supabase
+      .from("storefront_newsletter_unsubscribe_tokens")
+      .update({ used_at: now })
+      .eq("id", tokenRow.id);
+    if (tokenUpdateError) throw tokenUpdateError;
 
     return json(200, { ok: true, email, hasTransactions });
   } catch (error) {

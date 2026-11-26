@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadEmailPalette } from "../_shared/email-template.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
@@ -61,14 +62,6 @@ const buildUnsubscribeUrl = (token: string) => {
   return `${siteUrl}/unsubscribe?token=${encodeURIComponent(token)}`;
 };
 
-const getTemplateStyles = () => ({
-  primary: Deno.env.get("NEWSLETTER_PRIMARY_COLOR") || "#2dd4bf",
-  dark: Deno.env.get("NEWSLETTER_DARK_COLOR") || "#030406",
-  accent: Deno.env.get("NEWSLETTER_ACCENT_COLOR") || "#f0fdfa",
-});
-
-const getBrandName = () => Deno.env.get("BRAND_NAME") || "High Frequencies 11";
-
 const escapeHtml = (value: unknown) =>
   String(value || "")
     .replaceAll("&", "&amp;")
@@ -76,12 +69,17 @@ const escapeHtml = (value: unknown) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const renderButton = (label: string, href: string) => {
-  const { primary } = getTemplateStyles();
-  return `<p style="margin:28px 0;"><a href="${escapeHtml(href)}" style="display:inline-block;border-radius:999px;background:${primary};color:#03110f;padding:14px 22px;font-weight:800;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:12px;">${escapeHtml(label || "Open link")}</a></p>`;
-};
+const applyEmailTheme = (html: string) => html
+  .replace(/\sstyle=(["'])(.*?)\1/gi, (_match, quote, styles: string) => {
+    const themedStyles = styles.replace(/(^|;)\s*(?:color|background(?:-color)?|border-color)\s*:[^;]+;?/gi, "$1").trim();
+    return themedStyles ? ` style=${quote}${themedStyles}${quote}` : "";
+  })
+  .replace(/\s(?:color|bgcolor)=(["'])[^"']*\1/gi, "");
 
-const renderBlocks = (blocks: unknown, fallbackHtml: string) => {
+const renderButton = (label: string, href: string, palette: Awaited<ReturnType<typeof loadEmailPalette>>) =>
+  `<p style="margin:28px 0;"><a href="${escapeHtml(href)}" style="display:inline-block;border-radius:999px;background:${palette.primary};color:${palette.onPrimary};padding:14px 22px;font-weight:800;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:12px;">${escapeHtml(label || "Open link")}</a></p>`;
+
+const renderBlocks = (blocks: unknown, fallbackHtml: string, palette: Awaited<ReturnType<typeof loadEmailPalette>>) => {
   if (!Array.isArray(blocks) || blocks.length === 0) return fallbackHtml;
 
   return blocks
@@ -89,25 +87,25 @@ const renderBlocks = (blocks: unknown, fallbackHtml: string) => {
       const item = block as Record<string, string>;
       switch (item.type) {
         case "heading":
-          return `<h2 style="font-size:28px;line-height:1.15;margin:0 0 18px;color:#ffffff;">${escapeHtml(item.value)}</h2>`;
+          return `<h2 style="font-size:28px;line-height:1.15;margin:0 0 18px;color:${palette.text};">${escapeHtml(item.value)}</h2>`;
         case "paragraph":
         case "rich_text":
-          return `<div style="font-size:16px;line-height:1.75;color:#d8dee9;margin:0 0 20px;">${item.value || ""}</div>`;
+          return `<div style="font-size:16px;line-height:1.75;color:${palette.text};margin:0 0 20px;">${applyEmailTheme(item.value || "")}</div>`;
         case "image": {
           if (!item.url) return "";
           const widthStyle = item.width ? `width:${escapeHtml(item.width)}px;` : "width:100%;";
           const heightStyle = item.height ? `height:${escapeHtml(item.height)}px;` : "height:auto;";
           const maxStyle = "max-width:100%;object-fit:cover;";
-          return `<div style="text-align:center;margin:28px 0;"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt || "")}" style="display:inline-block;border-radius:18px;border:1px solid rgba(255,255,255,.10);${widthStyle}${heightStyle}${maxStyle}" /></div>`;
+          return `<div style="text-align:center;margin:28px 0;"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt || "")}" style="display:inline-block;border-radius:18px;border:1px solid ${palette.border};${widthStyle}${heightStyle}${maxStyle}" /></div>`;
         }
         case "button":
-          return item.href ? renderButton(item.label, item.href) : "";
+          return item.href ? renderButton(item.label, item.href, palette) : "";
         case "resource":
-          return item.href ? `<div style="margin:22px 0;padding:18px;border:1px solid rgba(45,212,191,.22);border-radius:18px;background:rgba(45,212,191,.08);"><p style="margin:0 0 6px;color:#ffffff;font-weight:700;">${escapeHtml(item.title || "Resource")}</p><p style="margin:0 0 12px;color:#a7b0c0;">${escapeHtml(item.description)}</p><a href="${escapeHtml(item.href)}" style="color:${getTemplateStyles().primary};font-weight:700;">${escapeHtml(item.label || "Open resource")}</a></div>` : "";
+          return item.href ? `<div style="margin:22px 0;padding:18px;border:1px solid ${palette.border};border-radius:18px;background:${palette.surface};"><p style="margin:0 0 6px;color:${palette.text};font-weight:700;">${escapeHtml(item.title || "Resource")}</p><p style="margin:0 0 12px;color:${palette.muted};">${escapeHtml(item.description)}</p><a href="${escapeHtml(item.href)}" style="color:${palette.accent};font-weight:700;">${escapeHtml(item.label || "Open resource")}</a></div>` : "";
         case "quote":
-          return `<blockquote style="margin:24px 0;padding:18px 22px;border-left:4px solid ${getTemplateStyles().primary};background:rgba(255,255,255,.05);color:#eef2f7;font-size:18px;line-height:1.55;">${escapeHtml(item.value)}</blockquote>`;
+          return `<blockquote style="margin:24px 0;padding:18px 22px;border-left:4px solid ${palette.primary};background:${palette.surface};color:${palette.text};font-size:18px;line-height:1.55;">${escapeHtml(item.value)}</blockquote>`;
         case "divider":
-          return `<hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:30px 0;" />`;
+          return `<hr style="border:0;border-top:1px solid ${palette.border};margin:30px 0;" />`;
         default:
           return "";
       }
@@ -122,6 +120,7 @@ const renderNewsletterHtml = ({
   previewText,
   templateKey,
   templateLabel,
+  palette,
 }: {
   subject: string;
   body: string;
@@ -129,12 +128,12 @@ const renderNewsletterHtml = ({
   previewText?: string | null;
   templateKey?: string | null;
   templateLabel?: string | null;
+  palette: Awaited<ReturnType<typeof loadEmailPalette>>;
 }) => {
-  const { primary } = getTemplateStyles();
-  const brandName = getBrandName();
-  const renderedBody = renderBlocks(blocks, body);
+  const renderedBody = renderBlocks(blocks, applyEmailTheme(body || ""), palette);
   const defaultLabel = templateKey === "offer" ? "Offer" : templateKey === "resource_drop" ? "Resource Drop" : templateKey === "announcement" ? "Announcement" : "Weekly Letter";
   const label = templateLabel || defaultLabel;
+  const brandName = escapeHtml(Deno.env.get("BRAND_NAME") || "Nehal Patel");
 
   return `<!DOCTYPE html>
 <html lang="en" style="margin:0;padding:0;">
@@ -143,47 +142,39 @@ const renderNewsletterHtml = ({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#020617;font-family:Arial,Helvetica,sans-serif;color:#cbd5e1;">
+  <body style="margin:0;padding:0;background-color:${palette.background};font-family:Arial,Helvetica,sans-serif;color:${palette.text};">
     <div style="display:none;max-height:0;overflow:hidden;color:transparent;">${escapeHtml(previewText || subject)}</div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:
-      radial-gradient(circle at top, rgba(56,189,248,0.18), transparent 38%),
-      radial-gradient(circle at bottom, rgba(192,132,252,0.16), transparent 34%),
-      linear-gradient(180deg, #0f172a 0%, #020617 100%);
-      background-color:#020617;padding:32px 16px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:${palette.background};padding:32px 16px;">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;">
             <tr>
               <td style="padding-bottom:18px;text-align:center;">
-                <div style="display:inline-block;padding:10px 18px;border:1px solid rgba(255,255,255,0.16);border-radius:999px;background:rgba(255,255,255,0.05);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:${primary};">
-                  ${escapeHtml(brandName)}
+                <div style="display:inline-block;padding:10px 18px;border:1px solid ${palette.border};border-radius:999px;background:${palette.surface};font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:${palette.primary};">
+                  ${brandName}
                 </div>
               </td>
             </tr>
-
             <tr>
-              <td style="border:1px solid rgba(255,255,255,0.1);border-radius:28px;background:rgba(15,23,42,0.84);padding:40px 32px;box-shadow:0 24px 80px rgba(0,0,0,0.32);">
+              <td style="border:1px solid ${palette.border};border-radius:28px;background:${palette.surface};padding:40px 32px;">
                 <div style="margin-bottom:18px;">
-                  <span style="display:inline-block;padding:7px 12px;border-radius:999px;background:rgba(45,212,191,0.12);border:1px solid rgba(45,212,191,0.24);font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:${primary};">
+                  <span style="display:inline-block;padding:7px 12px;border-radius:999px;background:${palette.background};border:1px solid ${palette.border};font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:${palette.accent};">
                     ${escapeHtml(label)}
                   </span>
                 </div>
-
-                <h1 style="margin:0 0 16px;font-size:34px;line-height:1.15;font-weight:700;color:#ffffff;">
+                <h1 style="margin:0 0 16px;font-size:34px;line-height:1.15;font-weight:700;color:${palette.text};">
                   ${escapeHtml(subject)}
                 </h1>
-
                 ${renderedBody}
               </td>
             </tr>
-
             <tr>
               <td style="padding:18px 12px 0;text-align:center;">
-                <p style="margin:0 0 8px;font-size:12px;line-height:1.7;color:#64748b;">
-                  You received this email because you subscribed to updates from ${escapeHtml(brandName)}.
+                <p style="margin:0 0 8px;font-size:12px;line-height:1.7;color:${palette.muted};">
+                  You received this email because you subscribed to updates from ${brandName}.
                 </p>
-                <p style="margin:0;font-size:12px;line-height:1.7;color:#64748b;">
-                  If you no longer want updates, <a href="__UNSUBSCRIBE_URL__" style="color:${primary};text-decoration:underline;">unsubscribe here</a>.
+                <p style="margin:0;font-size:12px;line-height:1.7;color:${palette.muted};">
+                  If you no longer want updates, <a href="__UNSUBSCRIBE_URL__" style="color:${palette.accent};text-decoration:underline;">unsubscribe here</a>.
                 </p>
               </td>
             </tr>
@@ -400,6 +391,7 @@ Deno.serve(async (request) => {
     if (suppressionError) throw suppressionError;
     const suppressedEmails = new Set((suppressedRows || []).map((row) => normalizeEmail(row.normalized_email)));
 
+    const emailPalette = await loadEmailPalette(supabase);
     const html = renderNewsletterHtml({
       subject: broadcast.subject,
       body: broadcast.body,
@@ -407,6 +399,7 @@ Deno.serve(async (request) => {
       previewText: broadcast.preview_text,
       templateKey: broadcast.template_key,
       templateLabel: broadcast.template_label || null,
+      palette: emailPalette,
     });
 
     const attachments = Array.isArray(broadcast.attachments) ? broadcast.attachments : [];
