@@ -8,6 +8,7 @@ export const PrivacyPolicyPage = () => {
       title="Privacy Policy"
       intro="This privacy policy explains how we collect, use, and protect your information when you use our website."
       docUrl={settings?.legal?.privacyPolicyDocUrl}
+      content={settings?.legal?.privacyPolicyContent}
       sections={[
         {
           heading: "Information we collect",
@@ -42,6 +43,7 @@ export const TermsOfServicePage = () => {
       title="Terms of Service"
       intro="These terms govern your access to and use of this website and its services."
       docUrl={settings?.legal?.termsOfServiceDocUrl}
+      content={settings?.legal?.termsOfServiceContent}
       sections={[
         {
           heading: "Use of the site",
@@ -76,6 +78,7 @@ export const CookiePolicyPage = () => {
       title="Cookie Policy"
       intro="This cookie policy explains how we use cookies and similar technologies on our website."
       docUrl={settings?.legal?.cookiePolicyDocUrl}
+      content={settings?.legal?.cookiePolicyContent}
       sections={[
         {
           heading: "What are cookies?",
