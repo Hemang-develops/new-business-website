@@ -1,11 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { emailButton, emailText, renderBrandedEmail } from "./email-template.ts";
+import { emailButton, emailText, loadEmailPalette, renderBrandedEmail } from "./email-template.ts";
 
 export const corsHeaders = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-requested-with",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+  "Vary": "Origin",
 };
 
 export const json = (status: number, body: Record<string, unknown>) =>
@@ -160,6 +162,12 @@ const updatePurchase = async (purchaseId: string, values: Record<string, unknown
   if (error) throw error;
 };
 
+const runInBackground = (label: string, task: () => Promise<void>) => {
+  EdgeRuntime.waitUntil(task().catch((error) => {
+    console.error(`[Fulfill] Background ${label} failed:`, error);
+  }));
+};
+
 export const fulfillCourseAccess = async ({
   amount,
   currency,
@@ -186,14 +194,19 @@ export const fulfillCourseAccess = async ({
   userId?: string | null;
 }) => {
   const supabase = getAdminClient();
+  const emailPalette = await loadEmailPalette(supabase);
   const normalizedProductId = String(productId || "").trim();
   const normalizedEmail = String(customerEmail || "").trim().toLowerCase();
+  const normalizedPaymentId = String(paymentId || orderId || "").trim();
 
   if (!normalizedProductId) {
     throw new Error("Missing productId for course access.");
   }
   if (!normalizedEmail) {
     throw new Error("Missing customer email for course access.");
+  }
+  if (!normalizedPaymentId) {
+    throw new Error("Missing payment identifier for course access.");
   }
 
   const { data: offering, error: offeringError } = await supabase
@@ -215,7 +228,7 @@ export const fulfillCourseAccess = async ({
     customerName,
     country,
     paymentProvider: provider,
-    paymentId: String(paymentId || orderId || "").trim(),
+    paymentId: normalizedPaymentId,
     orderId,
     amount,
     currency,
@@ -263,64 +276,77 @@ export const fulfillCourseAccess = async ({
     const safeOfferingTitle = emailText(offeringTitle);
     const confirmationContent = `
       <p style="margin:0 0 16px;">Hi ${safeCustomerName},</p>
-      <p style="margin:0 0 16px;">Your order for <strong style="color:#ffffff;">${safeOfferingTitle}</strong> is confirmed and payment has been received.</p>
+      <p style="margin:0 0 16px;">Your order for <strong>${safeOfferingTitle}</strong> is confirmed and payment has been received.</p>
       ${bookingUrl
-        ? `<p style="margin:0 0 8px;">Choose a time for your session:</p>${emailButton(bookingUrl, "Schedule your session")}`
+        ? `<p style="margin:0 0 8px;">Choose a time for your session:</p>${emailButton(bookingUrl, "Schedule your session", emailPalette)}`
         : offering.fulfillment_mode === "booking"
           ? `<p style="margin:0 0 16px;">Your payment is confirmed. If a scheduling link is not available, reply to this email and we will arrange your session.</p>`
           : `<p style="margin:0 0 16px;">We will begin fulfilling your purchase using the details for this offering.</p>`}
       ${offering.fulfillment_mode === "digital" && offering.digital_delivery_type === "download" && offering.delivery_url
-        ? `${emailButton(String(offering.delivery_url), "Open your digital product")}`
+        ? `${emailButton(String(offering.delivery_url), "Open your digital product", emailPalette)}`
         : ""}
     `;
-    const confirmationEmail = await sendEmail({
-      to: normalizedEmail,
-      subject: `Order Confirmation: ${offeringTitle}`,
-      html: renderBrandedEmail({
-        title: "Thank you for your purchase",
-        previewText: `Your order for ${offeringTitle} is confirmed.`,
-        label: "Order confirmed",
-        contentHtml: confirmationContent,
-      }),
-    });
-
-    let readingEmail = { skipped: true };
-    if (offering.fulfillment_mode === "reading" && offering.reading_email_body) {
-      readingEmail = await sendEmail({
-        to: normalizedEmail,
-        subject: `${offeringTitle} - your reading`,
-        html: renderBrandedEmail({
-          title: "Your reading is ready",
-          previewText: `${offeringTitle}: your reading is ready.`,
-          label: "Your reading",
-          contentHtml: `<p style="margin:0 0 18px;">Hi ${emailText(customerName || "there")},</p><div style="white-space:pre-wrap;">${escapeHtml(String(offering.reading_email_body))}</div>`,
-        }),
-      });
-    }
-
-    if (adminEmail && purchaseResult.created) {
-      await sendEmail({
-        to: adminEmail,
-        subject: `New purchase: ${offeringTitle}`,
-        html: renderBrandedEmail({
-          title: "New purchase received",
-          previewText: `${offeringTitle} was purchased by ${customerName || normalizedEmail}.`,
-          label: "Admin notification",
-          footerText: "Storefront purchase notification",
-          contentHtml: `<p><strong>Item:</strong> ${emailText(offeringTitle)}</p><p><strong>Customer email:</strong> ${emailText(normalizedEmail)}</p><p><strong>Customer name:</strong> ${emailText(customerName || "N/A")}</p><p><strong>Payment provider:</strong> ${emailText(provider)}</p><p><strong>Payment ID:</strong> ${emailText(paymentId || "N/A")}</p><p><strong>Amount:</strong> ${amount ? `${emailText(amount)} ${emailText(currency || "")}` : "N/A"}</p>`,
-        }),
-      });
-    }
-
     const deliveryUrl = offering.fulfillment_mode === "digital" && offering.digital_delivery_type === "download"
       ? offering.delivery_url || null
       : null;
-    await updatePurchase(purchaseResult.purchase.id, {
-      delivery_status: confirmationEmail.skipped || (offering.fulfillment_mode === "reading" && offering.reading_email_body && readingEmail.skipped)
-        ? "manual"
-        : "delivered",
-      delivery_url: deliveryUrl,
-      fulfilled_at: new Date().toISOString(),
+    runInBackground("purchase emails", async () => {
+      try {
+        const confirmationEmail = await sendEmail({
+          to: normalizedEmail,
+          subject: `Order Confirmation: ${offeringTitle}`,
+          html: renderBrandedEmail({
+            title: "Thank you for your purchase",
+            previewText: `Your order for ${offeringTitle} is confirmed.`,
+            label: "Order confirmed",
+            contentHtml: confirmationContent,
+            palette: emailPalette,
+          }),
+        });
+
+        let readingEmail = { skipped: true };
+        if (offering.fulfillment_mode === "reading" && offering.reading_email_body) {
+          readingEmail = await sendEmail({
+            to: normalizedEmail,
+            subject: `${offeringTitle} - your reading`,
+            html: renderBrandedEmail({
+              title: "Your reading is ready",
+              previewText: `${offeringTitle}: your reading is ready.`,
+              label: "Your reading",
+              contentHtml: `<p style="margin:0 0 18px;">Hi ${emailText(customerName || "there")},</p><div style="white-space:pre-wrap;">${escapeHtml(String(offering.reading_email_body))}</div>`,
+              palette: emailPalette,
+            }),
+          });
+        }
+
+        if (adminEmail && purchaseResult.created) {
+          await sendEmail({
+            to: adminEmail,
+            subject: `New purchase: ${offeringTitle}`,
+            html: renderBrandedEmail({
+              title: "New purchase received",
+              previewText: `${offeringTitle} was purchased by ${customerName || normalizedEmail}.`,
+              label: "Admin notification",
+              footerText: "Storefront purchase notification",
+              contentHtml: `<p><strong>Item:</strong> ${emailText(offeringTitle)}</p><p><strong>Customer email:</strong> ${emailText(normalizedEmail)}</p><p><strong>Customer name:</strong> ${emailText(customerName || "N/A")}</p><p><strong>Payment provider:</strong> ${emailText(provider)}</p><p><strong>Payment ID:</strong> ${emailText(paymentId || "N/A")}</p><p><strong>Amount:</strong> ${amount ? `${emailText(amount)} ${emailText(currency || "")}` : "N/A"}</p>`,
+              palette: emailPalette,
+            }),
+          });
+        }
+
+        await updatePurchase(purchaseResult.purchase.id, {
+          delivery_status: confirmationEmail.skipped || (offering.fulfillment_mode === "reading" && offering.reading_email_body && readingEmail.skipped)
+            ? "manual"
+            : "delivered",
+          delivery_url: deliveryUrl,
+          fulfilled_at: new Date().toISOString(),
+        });
+      } catch (error) {
+        await updatePurchase(purchaseResult.purchase.id, {
+          delivery_status: "failed",
+          delivery_url: deliveryUrl,
+        });
+        throw error;
+      }
     });
 
     return { hasCourse: false, accessUrl: deliveryUrl || "", course: null };
@@ -335,12 +361,14 @@ export const fulfillCourseAccess = async ({
   const existingQuery = supabase
     .from("storefront_course_access")
     .select("id,access_token,access_url,expires_at")
-    .eq("course_id", course.id)
-    .eq("customer_email", normalizedEmail)
-    .is("revoked_at", null)
+    .eq("payment_provider", provider)
+    .eq("payment_id", normalizedPaymentId)
     .maybeSingle();
 
-  const { data: existing } = await existingQuery;
+  const { data: existing, error: existingAccessError } = await existingQuery;
+  if (existingAccessError) {
+    throw existingAccessError;
+  }
   let access = existing;
   let createdAccess = false;
 
@@ -354,7 +382,7 @@ export const fulfillCourseAccess = async ({
         customer_name: customerName || null,
         user_id: userId || null,
         payment_provider: provider,
-        payment_id: paymentId || null,
+        payment_id: normalizedPaymentId,
         order_id: orderId || null,
         package_id: packageId || null,
         amount: amount ?? null,
@@ -365,23 +393,36 @@ export const fulfillCourseAccess = async ({
       .select("id,access_token,expires_at")
       .single();
 
-    if (insertError) {
+    if (insertError && insertError.code !== "23505") {
       throw insertError;
     }
 
-    const accessUrl = buildAccessUrl(inserted.access_token);
-    const { data: updated, error: updateError } = await supabase
-      .from("storefront_course_access")
-      .update({ access_url: accessUrl })
-      .eq("id", inserted.id)
-      .select("id,access_token,access_url,expires_at")
-      .single();
+    if (insertError) {
+      const { data: duplicate, error: duplicateError } = await supabase
+        .from("storefront_course_access")
+        .select("id,access_token,access_url,expires_at")
+        .eq("payment_provider", provider)
+        .eq("payment_id", normalizedPaymentId)
+        .maybeSingle();
+      if (duplicateError || !duplicate) {
+        throw duplicateError || insertError;
+      }
+      access = duplicate;
+    } else {
+      const accessUrl = buildAccessUrl(inserted.access_token);
+      const { data: updated, error: updateError } = await supabase
+        .from("storefront_course_access")
+        .update({ access_url: accessUrl })
+        .eq("id", inserted.id)
+        .select("id,access_token,access_url,expires_at")
+        .single();
 
-    if (updateError) {
-      throw updateError;
+      if (updateError) {
+        throw updateError;
+      }
+      access = updated;
+      createdAccess = true;
     }
-    access = updated;
-    createdAccess = true;
   } else if (access && (userId || !access.access_url)) {
     const accessUrl = access.access_url || buildAccessUrl(access.access_token);
     const { data: updatedExisting, error: updateExistingError } = await supabase
@@ -433,7 +474,8 @@ export const fulfillCourseAccess = async ({
       title: "Your course access is ready",
       previewText: `Open ${course.title} and continue your course.`,
       label: "Course access",
-      contentHtml: `<p style="margin:0 0 16px;">Hi ${emailText(customerName || "there")},</p><p style="margin:0 0 8px;">Your access to <strong style="color:#ffffff;">${emailText(course.title)}</strong> is ready.</p>${emailButton(accessUrl, `Open ${course.title}`)}${access.expires_at ? `<p style="margin:18px 0 0;font-size:13px;color:#a7b8b3;">Access is available until ${emailText(access.expires_at)}.</p>` : `<p style="margin:18px 0 0;font-size:13px;color:#a7b8b3;">You have lifetime access to this course.</p>`}`,
+      contentHtml: `<p style="margin:0 0 16px;">Hi ${emailText(customerName || "there")},</p><p style="margin:0 0 8px;">Your access to <strong>${emailText(course.title)}</strong> is ready.</p>${emailButton(accessUrl, `Open ${course.title}`, emailPalette)}${access.expires_at ? `<p style="margin:18px 0 0;font-size:13px;color:${emailPalette.muted};">Access is available until ${emailText(access.expires_at)}.</p>` : `<p style="margin:18px 0 0;font-size:13px;color:${emailPalette.muted};">You have lifetime access to this course.</p>`}`,
+      palette: emailPalette,
     }),
   });
 
@@ -446,7 +488,8 @@ export const fulfillCourseAccess = async ({
         previewText: `${course.title} was purchased by ${customerName || normalizedEmail}.`,
         label: "Admin notification",
         footerText: "Storefront course purchase notification",
-        contentHtml: `<p>${emailText(customerName || normalizedEmail)} bought ${emailText(course.title)}.</p><p><strong>Email:</strong> ${emailText(normalizedEmail)}</p><p><strong>Provider:</strong> ${emailText(provider)}</p><p><strong>Payment ID:</strong> ${emailText(paymentId || "N/A")}</p><p><strong>Access link:</strong> ${emailButton(accessUrl, "Open course access")}</p>`,
+        contentHtml: `<p>${emailText(customerName || normalizedEmail)} bought ${emailText(course.title)}.</p><p><strong>Email:</strong> ${emailText(normalizedEmail)}</p><p><strong>Provider:</strong> ${emailText(provider)}</p><p><strong>Payment ID:</strong> ${emailText(paymentId || "N/A")}</p><p><strong>Access link:</strong> ${emailButton(accessUrl, "Open course access", emailPalette)}</p>`,
+        palette: emailPalette,
       }),
     });
   }

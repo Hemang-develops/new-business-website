@@ -180,7 +180,7 @@ const createStripeCheckoutSession = async (body: Record<string, unknown>, req: R
   const {
     productId = "",
     packageId,
-    packageLabel = "Standard Plan",
+    packageLabel,
     presentmentCurrency = "usd",
     presentmentUnitAmount = 0,
     email = "",
@@ -189,6 +189,8 @@ const createStripeCheckoutSession = async (body: Record<string, unknown>, req: R
     country = "",
     mode = "payment",
   } = body;
+
+  const normalizedPackageLabel = String(packageLabel || "Pay Nehal Patel").trim() || "Pay Nehal Patel";
 
   if (!email) {
     throw new Error("Email is required.");
@@ -214,11 +216,11 @@ const createStripeCheckoutSession = async (body: Record<string, unknown>, req: R
       price_data: {
         currency: String(presentmentCurrency).toLowerCase(),
         product_data: {
-          name: String(packageLabel),
-          description: packageId ? `Package: ${packageId}` : "Purchase",
+          name: normalizedPackageLabel,
+          description: "Purchase",
           metadata: {
             offering_id: String(productId),
-            package_id: packageId ? String(packageId) : "",
+            package_id: "",
           },
         },
         unit_amount: canonicalAmount,
@@ -228,8 +230,6 @@ const createStripeCheckoutSession = async (body: Record<string, unknown>, req: R
   ];
 
   const params = new URLSearchParams({
-    // Restrict to card only — dashboard-enabled methods (UPI, GPay) won't be injected
-    "payment_method_types[0]": "card",
     "mode": mode === "subscription" ? "subscription" : "payment",
     "success_url": successUrl,
     "cancel_url": cancelUrl,

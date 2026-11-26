@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getRazorpayCredentials } from "../_shared/razorpay-auth.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
@@ -10,21 +11,6 @@ const json = (status: number, body: Record<string, unknown>) =>
       "Access-Control-Allow-Methods": "POST, OPTIONS",
     },
   });
-
-const getAuthHeader = () => {
-  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-
-  if (!keyId || !keySecret) {
-    throw new Error("Missing RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET.");
-  }
-
-  const token = btoa(`${keyId}:${keySecret}`);
-  return {
-    keyId,
-    header: `Basic ${token}`,
-  };
-};
 
 const getRazorpayErrorStatus = (status: number) => {
   if (status === 401 || status === 403) {
@@ -173,12 +159,12 @@ Deno.serve(async (request) => {
     }
 
     const receipt = `${String(productId).slice(0, 20)}-${Date.now()}`.slice(0, 40);
-    const { keyId, header } = getAuthHeader();
+    const { keyId, authorization, environment } = getRazorpayCredentials();
 
     const response = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
       headers: {
-        Authorization: header,
+        Authorization: authorization,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -202,8 +188,11 @@ Deno.serve(async (request) => {
 
     const payload = await response.json();
     if (!response.ok) {
+      const errorMessage = payload?.error?.description || payload?.error?.reason;
       return json(getRazorpayErrorStatus(response.status), {
-        error: payload?.error?.description || payload?.error?.reason || "Unable to create Razorpay order.",
+        error: response.status === 401 || response.status === 403
+          ? `Razorpay authentication failed in ${environment} mode. Check that the matching Razorpay key ID and secret are configured.`
+          : errorMessage || "Unable to create Razorpay order.",
       });
     }
 

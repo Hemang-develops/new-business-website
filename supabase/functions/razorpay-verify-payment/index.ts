@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fulfillCourseAccess as fulfillUnifiedPurchase } from "../_shared/course-fulfillment.ts";
+import { getRazorpayCredentials } from "../_shared/razorpay-auth.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
@@ -7,8 +8,10 @@ const json = (status: number, body: Record<string, unknown>) =>
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+      "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-requested-with",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Max-Age": "86400",
+      "Vary": "Origin",
     },
   });
 
@@ -25,6 +28,11 @@ const getAdminClient = () => {
   });
 };
 
+const hex = (buffer: ArrayBuffer) =>
+  Array.from(new Uint8Array(buffer))
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
+
 const sign = async (value: string, secret: string) => {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -38,26 +46,21 @@ const sign = async (value: string, secret: string) => {
   return hex(signature);
 };
 
-const getAuthHeader = () => {
-  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-
-  if (!keyId || !keySecret) {
-    throw new Error("Missing RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET.");
-  }
-
-  const token = btoa(`${keyId}:${keySecret}`);
-  return {
-    keySecret,
-    header: `Basic ${token}`,
-  };
-};
-
 const getRazorpayErrorStatus = (status: number) => {
   if (status === 401 || status === 403) {
     return 401;
   }
   return 500;
+};
+
+const getErrorMessage = (error: unknown) => {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string" && error.trim()) return error;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return "Unknown Razorpay payment verification error.";
 };
 
 Deno.serve(async (request) => {
@@ -69,11 +72,15 @@ Deno.serve(async (request) => {
     return json(405, { error: "Method not allowed." });
   }
 
+  const requestId = crypto.randomUUID();
+  let stage = "parse-request";
+
   try {
     const requestBody = await request.json();
     const action = String(requestBody?.action || "").trim();
 
     if (action === "verify-return") {
+      stage = "lookup-verified-purchase";
       const paymentId = String(requestBody?.paymentId || requestBody?.razorpay_payment_id || "").trim();
       const productId = String(requestBody?.productId || "").trim();
 
@@ -122,7 +129,8 @@ Deno.serve(async (request) => {
       throw new Error("Missing Razorpay payment verification fields.");
     }
 
-    const { keySecret, header } = getAuthHeader();
+    stage = "verify-signature";
+    const { keySecret, authorization: header } = getRazorpayCredentials();
     const generatedSignature = await sign(`${normalizedOrderId}|${normalizedPaymentId}`, keySecret);
     if (generatedSignature !== normalizedSignature) {
       return json(400, {
@@ -131,6 +139,7 @@ Deno.serve(async (request) => {
       });
     }
 
+    stage = "fetch-payment";
     const paymentResponse = await fetch(`https://api.razorpay.com/v1/payments/${normalizedPaymentId}`, {
       headers: {
         Authorization: header,
@@ -146,10 +155,12 @@ Deno.serve(async (request) => {
       });
     }
 
+    stage = "validate-captured-payment";
     if (paymentPayload.status !== "captured") {
       throw new Error(`Razorpay payment is not captured yet (status: ${paymentPayload.status || "unknown"}).`);
     }
 
+    stage = "fetch-order";
     const orderResponse = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(normalizedOrderId)}`, {
       headers: {
         Authorization: header,
@@ -164,6 +175,7 @@ Deno.serve(async (request) => {
       });
     }
 
+    stage = "validate-order";
     const orderProductId = String(orderPayload?.notes?.productId || "").trim();
     if (
       !orderProductId ||
@@ -190,6 +202,7 @@ Deno.serve(async (request) => {
       String(email || paymentPayload.email || paymentPayload.notes?.email || "").trim();
     const customerName =
       String(fullName || paymentPayload.notes?.fullName || [firstName, lastName].filter(Boolean).join(" ") || "").trim();
+    stage = "fulfill-purchase";
     const courseAccess = productId && customerEmail
       ? await fulfillUnifiedPurchase({
           amount: paymentPayload.amount ?? null,
@@ -217,12 +230,25 @@ Deno.serve(async (request) => {
       courseAccess,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown Razorpay payment verification error.";
+    const message = getErrorMessage(error);
+    const errorCode = error && typeof error === "object" && "code" in error
+      ? String((error as { code?: unknown }).code || "")
+      : "";
     const isConfigError = message.includes("RAZORPAY_KEY_ID") || message.includes("RAZORPAY_KEY_SECRET");
 
-    return json(isConfigError ? 401 : 400, {
+    const status = isConfigError ? 401 : errorCode ? 500 : 400;
+    console.error("Razorpay payment verification failed", {
+      requestId,
+      stage,
+      errorType: error instanceof Error ? error.name : typeof error,
+      errorCode: errorCode || undefined,
+      errorFields: error && typeof error === "object" ? Object.keys(error).slice(0, 8) : undefined,
+      message,
+    });
+    return json(status, {
       status: "failed",
       error: message,
+      requestId,
     });
   }
 });

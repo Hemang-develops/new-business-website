@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { getBrowserRegion, getCountries, getUserCountry, getUsdRates } from "../../../services/marketData";
 import { formatAmountFromMajor } from "../../../services/pricing";
@@ -7,6 +8,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import { supabase } from "../../../supabase-client";
 import { useSiteSettings } from "../../../context/SiteSettingsContext";
+import { addNewsletterSubscription } from "../../../services/newsletter";
 
 const isExternalLink = (link) => typeof link === "string" && /^(https?:|upi:|mailto:)/.test(link);
 const RAZORPAY_CHECKOUT_URL = "https://checkout.razorpay.com/v1/checkout.js";
@@ -19,6 +21,59 @@ const fallbackCountryData = [
   { name: "United Kingdom", code: "GB", currencies: ["GBP"] },
 ];
 const DEFAULT_PAYPAL_LINK = "https://www.paypal.com/paypalme/NehalPatel64";
+
+export const PaymentHelpSection = ({ item }) => {
+  const manualInstructions = item.manualInstructions || [];
+  const [usdRates, setUsdRates] = useState(null);
+  const usdAmount = item.checkoutOptions?.currencies?.usd?.unitAmount;
+  const upiInstructionLabel = useMemo(() => {
+    if (typeof usdAmount !== "number" || !usdRates?.INR) return null;
+    const inrAmount = Math.max(1, Math.round((usdAmount / 100) * usdRates.INR));
+    const formattedInr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(inrAmount);
+    return `If you want to pay through Google Pay, email us and we will share the UPI ID (\u20B9${formattedInr} INR).`;
+  }, [usdAmount, usdRates]);
+
+  useEffect(() => {
+    let isMounted = true;
+    getUsdRates().then((rates) => {
+      if (isMounted) setUsdRates(rates);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const backupLabel = item.manualSupport?.label || item.purchase?.label || item.ctaLabel || "Email for support";
+  const displayedInstructions = manualInstructions.map((instruction) =>
+    /UPI ID/i.test(instruction) && upiInstructionLabel ? upiInstructionLabel : instruction,
+  );
+
+  return (
+    <section aria-labelledby="payment-help-heading" className="h-full space-y-5 rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-lg sm:p-8">
+      <div className="space-y-2">
+        <h3 id="payment-help-heading" className="font-serif text-xl font-semibold text-[var(--site-brand-primary-light-text)]">
+          Need help completing payment?
+        </h3>
+        <p className="text-sm leading-relaxed text-[var(--site-text-muted)]">
+          {manualInstructions.length
+            ? "If Stripe Checkout is unavailable, choose any alternate method below and we will confirm your order manually."
+            : "Choose a payment option from ‘I’m ready to join’, or get in touch if you need a hand."}
+        </p>
+      </div>
+      <ul className="space-y-3">
+        {displayedInstructions.map((instruction, index) => (
+          <li key={`${index}-${instruction}`} className="rounded-xl border border-[var(--site-border)] bg-[var(--site-background)] px-4 py-3 text-sm leading-relaxed text-[var(--site-text-muted)]">
+            {instruction}
+          </li>
+        ))}
+      </ul>
+      <a href="#contact" className="inline-flex items-center gap-2 rounded-lg bg-[var(--site-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--site-text)] transition hover:bg-[var(--site-surface)]">
+        {backupLabel}
+        <ArrowRight className="h-4 w-4" />
+      </a>
+    </section>
+  );
+};
 
 
 const loadRazorpayCheckout = () =>
@@ -48,13 +103,12 @@ const loadRazorpayCheckout = () =>
     document.body.appendChild(script);
   });
 
-const PaymentSection = ({ item }) => {
+const PaymentSection = ({ item, onRazorpayOpen, onRazorpayDismiss }) => {
   const { user, isAuthenticated } = useAuth();
   const toast = useToast();
   const { settings } = useSiteSettings();
-  const brandName = settings?.brand?.fullTitle || "High Frequencies 11";
+  const brandName = settings?.brand?.fullTitle || "Nehal Patel";
   const checkoutOptions = item.checkoutOptions;
-  const manualInstructions = item.manualInstructions || [];
   const legalNotes = item.legalNotes || [];
   const backupLink = '#contact';
   const backupLabel =
@@ -66,8 +120,8 @@ const PaymentSection = ({ item }) => {
   const packageOptions = useMemo(() => {
     if (!checkoutOptions?.currencies) return [];
     return [{
-      id: "pay-in-full",
-      label: "Pay in full",
+      id: "pay-nehal-patel",
+      label: "Pay Nehal Patel",
       mode: "payment",
       currencies: checkoutOptions.currencies,
       defaultCurrency: checkoutOptions.defaultCurrency || "usd",
@@ -88,30 +142,17 @@ const PaymentSection = ({ item }) => {
 
   const hasCheckout = packageOptions.length > 0 && currencyKeys.length > 0;
   const browserRegion = useMemo(() => getBrowserRegion(), []);
-  const [countryOptions, setCountryOptions] = useState(() => fallbackCountryData);
-  const [countryCurrencyMap, setCountryCurrencyMap] = useState(() =>
-    fallbackCountryData.reduce((acc, entry) => {
-      acc[entry.name] = entry.currencies;
-      return acc;
-    }, {}),
-  );
-  const [country, setCountry] = useState("India");
+  const initialCountry = fallbackCountryData.find((entry) => entry.code === browserRegion);
+  const [country, setCountry] = useState(initialCountry?.name || "");
   const [detectedCountryCode, setDetectedCountryCode] = useState(browserRegion);
+  const [selectedCountryCurrencyCode, setSelectedCountryCurrencyCode] = useState(initialCountry?.currencies?.[0] || "");
+  const [isCountryLoading, setIsCountryLoading] = useState(true);
+  const [isRatesLoading, setIsRatesLoading] = useState(true);
   const preferredCurrencyByCountry = useMemo(() => {
-    const currencies = countryCurrencyMap[country] || [];
-    for (const code of currencies) {
-      const normalized = code.toLowerCase();
-      if (currencyKeys.includes(normalized)) {
-        return normalized;
-      }
-    }
-    return currencyKeys.includes("usd") ? "usd" : "";
-  }, [country, countryCurrencyMap, currencyKeys]);
-  const selectedCountryCurrencyCode = useMemo(
-    () => ((countryCurrencyMap[country] || [])[0] || "USD").toUpperCase(),
-    [country, countryCurrencyMap],
-  );
-  const canShowUpiOption = detectedCountryCode === "IN" || country === "India" || selectedCountryCurrencyCode === "INR";
+    const normalized = selectedCountryCurrencyCode.toLowerCase();
+    return currencyKeys.includes(normalized) ? normalized : currencyKeys.includes("usd") ? "usd" : "";
+  }, [currencyKeys, selectedCountryCurrencyCode]);
+  const canShowUpiOption = detectedCountryCode === "IN" || selectedCountryCurrencyCode === "INR";
 
   const [selectedCurrency, setSelectedCurrency] = useState(() => {
     if (!hasCheckout) {
@@ -130,24 +171,14 @@ const PaymentSection = ({ item }) => {
     let isMounted = true;
     const loadCountries = async () => {
       const [parsed, userCountry] = await Promise.all([getCountries(), getUserCountry()]);
-      if (!isMounted || !parsed?.length) {
-        return;
-      }
-      setCountryOptions(parsed);
-      setCountryCurrencyMap(
-        parsed.reduce((acc, entry) => {
-          acc[entry.name] = entry.currencies;
-          return acc;
-        }, {}),
-      );
+      if (!isMounted) return;
+      const countries = parsed?.length ? parsed : fallbackCountryData;
       const countryCode = userCountry?.countryCode || browserRegion;
-      if (countryCode) {
-        setDetectedCountryCode(countryCode);
-        const detected = parsed.find((entry) => entry.code === countryCode);
-        if (detected?.name) {
-          setCountry(detected.name);
-        }
-      }
+      const detected = countries.find((entry) => entry.code === countryCode);
+      setDetectedCountryCode(countryCode);
+      setCountry(detected?.name || userCountry?.countryName || countryCode);
+      setSelectedCountryCurrencyCode(detected?.currencies?.[0]?.toUpperCase() || "");
+      setIsCountryLoading(false);
     };
     loadCountries();
     return () => {
@@ -183,8 +214,9 @@ const PaymentSection = ({ item }) => {
     let isMounted = true;
     const loadRates = async () => {
       const rates = await getUsdRates();
-      if (isMounted && rates) {
-        setUsdRates(rates);
+      if (isMounted) {
+        if (rates) setUsdRates(rates);
+        setIsRatesLoading(false);
       }
     };
     loadRates();
@@ -202,6 +234,8 @@ const PaymentSection = ({ item }) => {
     return unitAmount / 100;
   }, [selectedPackage]);
   const countryRate = usdRates?.[selectedCountryCurrencyCode] || null;
+  const isLocalCurrencyReady = !isCountryLoading && !isRatesLoading && Boolean(selectedCountryCurrencyCode) &&
+    (selectedCountryCurrencyCode === "USD" || Boolean(countryRate));
   const previewCurrencyCode =
     selectedCountryCurrencyCode !== "USD" && countryRate ? selectedCountryCurrencyCode : "USD";
   const packagePricePreviews = useMemo(
@@ -223,13 +257,6 @@ const PaymentSection = ({ item }) => {
       }, {}),
     [countryRate, packageOptions, previewCurrencyCode],
   );
-  const showReferenceConversion = Boolean(
-    hasCheckout &&
-    referenceUsdAmount &&
-    countryRate &&
-    !currencyKeys.includes(selectedCountryCurrencyCode.toLowerCase()) &&
-    selectedCountryCurrencyCode !== "USD",
-  );
   const presentmentCurrency = selectedCountryCurrencyCode.toLowerCase();
   const presentmentUnitAmount = useMemo(() => {
     if (referenceUsdAmount == null) return null;
@@ -242,7 +269,7 @@ const PaymentSection = ({ item }) => {
     if (preview?.totalLabel) return preview.totalLabel;
     if (!currencyConfig?.amount) return item.price?.usd ? `$${item.price.usd} USD` : "Choose your checkout method";
     return String(currencyConfig.amount).trim();
-  }, [currencyConfig?.amount, item.price?.usd, packagePricePreviews, selectedPackage?.id], country);
+  }, [currencyConfig?.amount, item.price?.usd, packagePricePreviews, selectedPackage?.id]);
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -250,6 +277,9 @@ const PaymentSection = ({ item }) => {
   const [paymentMethod, setPaymentMethod] = useState("stripe");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [newsletterOptIn, setNewsletterOptIn] = useState(false);
+  const termsDialogRef = useRef(null);
   const [acceptedLegalNotes, setAcceptedLegalNotes] = useState(() => legalNotes.map(() => false));
   const requiresLegalConsent = legalNotes.length > 0;
   const hasAcceptedAllLegalNotes = useMemo(
@@ -262,26 +292,7 @@ const PaymentSection = ({ item }) => {
   const isNameMissing = !firstName.trim() || !lastName.trim();
   const isEmailMissing = !email.trim();
   const isActionBlockedByForm = isNameMissing || isEmailMissing || isConsentPending;
-  const isActionBlocked = hasCheckout && isActionBlockedByForm;
-  const upiInstructionLabel = useMemo(() => {
-    if (!referenceUsdAmount || !usdRates?.INR) {
-      return null;
-    }
-    const inrAmount = Math.max(1, Math.round(referenceUsdAmount * usdRates.INR));
-    const formattedInr = new Intl.NumberFormat("en-IN", {
-      maximumFractionDigits: 0,
-    }).format(inrAmount);
-    return `If you want to pay through Google Pay, email us and we will share the UPI ID (\u20B9${formattedInr} INR).`;
-  }, [referenceUsdAmount, usdRates]);
-  const displayedManualInstructions = useMemo(() => {
-    const resolved = manualInstructions.map((instruction) =>
-      /UPI ID/i.test(instruction) && upiInstructionLabel ? upiInstructionLabel : instruction,
-    );
-    if (backupLink) {
-      return resolved;
-    }
-    return resolved.filter((instruction) => !/support button below/i.test(instruction));
-  }, [backupLink, manualInstructions, upiInstructionLabel]);
+  const isActionBlocked = hasCheckout && (isActionBlockedByForm || !isLocalCurrencyReady);
   const successPath = `/buy/${item.id}/success?session_id={CHECKOUT_SESSION_ID}`;
   const cancelPath = `/buy/${item.id}/cancel`;
   // ponytail: set VITE_STRIPE_ONLY=true to hide Razorpay+UPI once Stripe handles them natively
@@ -292,6 +303,17 @@ const PaymentSection = ({ item }) => {
   useEffect(() => {
     setAcceptedLegalNotes(legalNotes.map(() => false));
   }, [legalNotes]);
+
+  useEffect(() => {
+    setNewsletterOptIn(false);
+  }, [item.id]);
+
+  useEffect(() => {
+    const dialog = termsDialogRef.current;
+    if (!dialog) return;
+    if (isTermsOpen && !dialog.open) dialog.showModal();
+    if (!isTermsOpen && dialog.open) dialog.close();
+  }, [isTermsOpen]);
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -359,8 +381,14 @@ const PaymentSection = ({ item }) => {
       toast.error(message);
       return;
     }
+    if (!isLocalCurrencyReady) {
+      const message = "We couldn't confirm your local currency yet. Please refresh and try again.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
     if (isConsentPending) {
-      const message = "Please accept all legal notes to continue.";
+      const message = "Please confirm your age and accept the required terms and consent notes to continue.";
       setError(message);
       toast.error(message);
       return;
@@ -370,6 +398,20 @@ const PaymentSection = ({ item }) => {
     setError("");
 
     try {
+      if (newsletterOptIn && item.checkoutNewsletterLabel) {
+        try {
+          await addNewsletterSubscription({
+            email,
+            source: "checkout_opt_in",
+            userId: user?.id || null,
+            metadata: { productId: item.id, consentedAt: new Date().toISOString() },
+          });
+        } catch (subscriptionError) {
+          console.error("Unable to save checkout newsletter opt-in:", subscriptionError);
+          toast.error("Your payment can continue, but we couldn’t save your email subscription. Please try again later.");
+        }
+      }
+
       if (paymentMethod === "paypal") {
         if (!paypalLink) {
           throw new Error("PayPal is not configured yet. Please use Stripe or contact support.");
@@ -405,7 +447,7 @@ const PaymentSection = ({ item }) => {
           body: {
             productId: item.id,
             packageId: selectedPackage?.id || null,
-            packageLabel: selectedPackage?.label || null,
+            packageLabel: selectedPackage?.label || item.title,
             amount: presentmentUnitAmount,
             currency: razorpayCurrency,
             email: email.trim(),
@@ -422,6 +464,7 @@ const PaymentSection = ({ item }) => {
           throw new Error(orderError.message || "Unable to create Razorpay order.");
         }
 
+        let paymentVerified = false;
         const paymentCompleted = await new Promise((resolve, reject) => {
           const orderId = orderData?.order_id || orderData?.orderId;
           const razorpay = new Razorpay({
@@ -438,17 +481,17 @@ const PaymentSection = ({ item }) => {
             notes: {
               productId: item.id,
               packageId: selectedPackage?.id || "",
-              packageLabel: selectedPackage?.label || "",
+              packageLabel: selectedPackage?.label || item.title,
             },
             theme: {
-              color: "#2dd4bf",
+              color: getComputedStyle(document.documentElement).getPropertyValue("--site-brand-primary").trim(),
             },
             modal: {
               ondismiss: () => {
                 const message = "Razorpay checkout was cancelled.";
                 setError(message);
                 toast.info(message);
-                window.location.href = cancelPath;
+                if (!paymentVerified) onRazorpayDismiss?.();
                 resolve(false);
               },
             },
@@ -476,13 +519,19 @@ const PaymentSection = ({ item }) => {
                 });
 
                 if (verifyError) {
-                  throw new Error(verifyError.message || "Unable to verify Razorpay payment.");
+                  const errorResponse = verifyError.context instanceof Response
+                    ? verifyError.context.clone()
+                    : null;
+                  const errorPayload = await errorResponse?.json().catch(() => null);
+                  const message = errorPayload?.error || verifyError.message || "Unable to verify Razorpay payment.";
+                  throw new Error(errorPayload?.requestId ? `${message} (Reference: ${errorPayload.requestId})` : message);
                 }
 
                 if (verifyData?.status !== "success") {
                   throw new Error(verifyData?.error || "Razorpay payment verification failed.");
                 }
 
+                paymentVerified = true;
                 const accessUrl = verifyData?.courseAccess?.accessUrl;
                 if (accessUrl) {
                   // For courses, redirect directly to course access
@@ -507,6 +556,7 @@ const PaymentSection = ({ item }) => {
             reject(new Error(description || "Razorpay payment failed. Please try again or use another payment method."));
           });
 
+          onRazorpayOpen?.();
           razorpay.open();
         });
         if (!paymentCompleted) {
@@ -519,7 +569,7 @@ const PaymentSection = ({ item }) => {
         body: {
           productId: item.id,
           packageId: selectedPackage?.id || null,
-          packageLabel: selectedPackage?.label || null,
+          packageLabel: selectedPackage?.label || item.title,
           currency: selectedCurrency,
           mode: selectedPackage?.mode || "payment",
           presentmentCurrency,
@@ -594,94 +644,93 @@ const PaymentSection = ({ item }) => {
   };
 
   const getSubmitButtonText = () => {
+    if (!isLocalCurrencyReady) return "Finding your local currency...";
     if (isSubmitting) {
       if (paymentMethod === "paypal") return "Redirecting to PayPal...";
       if (paymentMethod === "upi") return "Opening UPI...";
       if (paymentMethod === "razorpay") return "Opening Razorpay...";
       return "Redirecting to Stripe...";
     }
-    if (paymentMethod === "paypal") return "Continue with PayPal";
-    if (paymentMethod === "upi") return "Continue with UPI";
-    if (paymentMethod === "razorpay") return "Continue with Razorpay";
-    return "Confirm and pay now";
+    if (amountDueLabel === "Choose your checkout method") return "Continue to payment";
+    return `Pay - ${amountDueLabel}`;
   };
 
   return (
-    <section className="space-y-8 rounded-3xl border border-white/10 bg-white/5 p-8 text-white/90 shadow-2xl backdrop-blur">
+    <section className="space-y-8 rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 p-8 text-[var(--site-text-muted)] shadow-2xl backdrop-blur">
       <div className="space-y-6">
-        <h3 className="text-xl font-semibold text-white">Checkout</h3>
+        <h3 className="text-xl font-semibold text-[var(--site-text)]">Checkout</h3>
         {hasCheckout ? (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col space-y-2 text-sm text-white/70 sm:flex-1">
-                <span className="font-semibold text-white">First name</span>
+              <label className="flex flex-col space-y-2 text-sm text-[var(--site-text-muted)] sm:flex-1">
+                <span className="font-semibold text-[var(--site-text)]">First name</span>
                 <Input
                   type="text"
                   value={firstName}
                   onChange={(event) => setFirstName(event.target.value)}
                   placeholder="First name"
-                  className="border-white/10 bg-black/40 placeholder:text-white/40 focus-visible:border-teal-300 focus-visible:ring-teal-300/30"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/40 placeholder:text-[var(--site-text-muted)] focus-visible:border-[var(--site-brand-primary)] focus-visible:ring-[var(--site-brand-primary)]/30"
                 />
               </label>
-              <label className="flex flex-col space-y-2 text-sm text-white/70 sm:flex-1">
-                <span className="font-semibold text-white">Last name</span>
+              <label className="flex flex-col space-y-2 text-sm text-[var(--site-text-muted)] sm:flex-1">
+                <span className="font-semibold text-[var(--site-text)]">Last name</span>
                 <Input
                   type="text"
                   value={lastName}
                   onChange={(event) => setLastName(event.target.value)}
                   placeholder="Last name"
-                  className="border-white/10 bg-black/40 placeholder:text-white/40 focus-visible:border-teal-300 focus-visible:ring-teal-300/30"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/40 placeholder:text-[var(--site-text-muted)] focus-visible:border-[var(--site-brand-primary)] focus-visible:ring-[var(--site-brand-primary)]/30"
                 />
               </label>
-              <label className="flex flex-col space-y-2 text-sm text-white/70 sm:col-span-2">
-                <span className="font-semibold text-white">Email</span>
+              <label className="flex flex-col space-y-2 text-sm text-[var(--site-text-muted)] sm:col-span-2">
+                <span className="font-semibold text-[var(--site-text)]">Email</span>
                 <Input
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="border-white/10 bg-black/40 placeholder:text-white/40 focus-visible:border-teal-300 focus-visible:ring-teal-300/30"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/40 placeholder:text-[var(--site-text-muted)] focus-visible:border-[var(--site-brand-primary)] focus-visible:ring-[var(--site-brand-primary)]/30"
                 />
               </label>
             </div>
 
-            <label className="flex flex-col space-y-2 text-sm text-white/70">
-              <span className="font-semibold text-white">Payment method</span>
-              <div className={`grid gap-2 ${canShowUpiOption || canUseRazorpay ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
+            <label className="flex flex-col space-y-2 text-sm text-[var(--site-text-muted)]">
+              <span className="font-semibold text-[var(--site-text)]">Payment method</span>
+              <div className={`grid grid-cols-1 gap-3 ${canUseRazorpay ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("stripe")}
-                  className={`rounded-xl border px-4 py-3 text-left transition ${paymentMethod === "stripe"
-                    ? "border-teal-200 bg-teal-300/20 text-teal-50"
-                    : "border-white/20 bg-black/25 text-white/70 hover:border-teal-300/40 hover:text-white"
+                  className={`min-h-[5.25rem] w-full rounded-xl border px-4 py-3 text-left transition ${paymentMethod === "stripe"
+                    ? "border-[var(--site-brand-primary)] bg-[var(--site-brand-primary)]/20 text-[var(--site-brand-primary-text)]"
+                    : "border-[var(--site-border)] bg-[var(--site-background)]/25 text-[var(--site-text-muted)] hover:border-[var(--site-brand-primary)]/60 hover:text-[var(--site-text)]"
                     }`}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em]">Stripe</p>
-                  <p className="mt-1 text-xs text-white/70">Cards, wallets, regional methods</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em]">Stripe</p>
+                  <p className="mt-1 text-xs leading-snug text-[var(--site-text-muted)]">Cards, wallets, regional methods</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("paypal")}
-                  className={`rounded-xl border px-4 py-3 text-left transition ${paymentMethod === "paypal"
-                    ? "border-teal-200 bg-teal-300/20 text-teal-50"
-                    : "border-white/20 bg-black/25 text-white/70 hover:border-teal-300/40 hover:text-white"
+                  className={`min-h-[5.25rem] w-full rounded-xl border px-4 py-3 text-left transition ${paymentMethod === "paypal"
+                    ? "border-[var(--site-brand-primary)] bg-[var(--site-brand-primary)]/20 text-[var(--site-brand-primary-text)]"
+                    : "border-[var(--site-border)] bg-[var(--site-background)]/25 text-[var(--site-text-muted)] hover:border-[var(--site-brand-primary)]/60 hover:text-[var(--site-text)]"
                     }`}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em]">PayPal</p>
-                  <p className="mt-1 text-xs text-white/70">Pay via your PayPal account</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em]">PayPal</p>
+                  <p className="mt-1 text-xs leading-snug text-[var(--site-text-muted)]">Pay via your PayPal account</p>
                 </button>
                 {canUseRazorpay ? (
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("razorpay")}
-                    className={`rounded-xl border px-4 py-3 text-left transition ${paymentMethod === "razorpay"
-                      ? "border-teal-200 bg-teal-300/20 text-teal-50"
-                      : "border-white/20 bg-black/25 text-white/70 hover:border-teal-300/40 hover:text-white"
+                      className={`min-h-[5.25rem] w-full rounded-xl border px-4 py-3 text-left transition ${paymentMethod === "razorpay"
+                      ? "border-[var(--site-brand-primary)] bg-[var(--site-brand-primary)]/20 text-[var(--site-brand-primary-text)]"
+                      : "border-[var(--site-border)] bg-[var(--site-background)]/25 text-[var(--site-text-muted)] hover:border-[var(--site-brand-primary)]/60 hover:text-[var(--site-text)]"
                       }`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em]">Razorpay</p>
-                    <p className="mt-1 text-xs text-white/70">Cards, UPI, netbanking in INR</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em]">Razorpay</p>
+                    <p className="mt-1 text-xs leading-snug text-[var(--site-text-muted)]">Cards, UPI, netbanking in INR</p>
                   </button>
                 ) : null}
               </div>
@@ -689,84 +738,68 @@ const PaymentSection = ({ item }) => {
 
 
 
-            <label className="flex flex-col space-y-2 text-sm text-white/70">
-              <span className="font-semibold text-white">Country</span>
-              <select
-                value={country}
-                onChange={(event) => setCountry(event.target.value)}
-                className="h-11 w-full rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-white outline-none transition focus:border-teal-300 focus:ring-2 focus:ring-teal-300/20"
-              >
-                {countryOptions.map((option) => (
-                  <option key={option.code} value={option.name} className="bg-slate-900 text-white">
-                    {option.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="space-y-3 rounded-2xl border border-white/10 bg-black/40 p-6">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-sm font-semibold uppercase tracking-[0.3em] text-teal-200/80">
-                  Your investment
-                </span>
-                <span className="text-lg font-semibold text-white">
-                  {amountDueLabel}
-                </span>
-              </div>
-              <p className="text-xs text-white/60">
-                {paymentMethod === "paypal"
-                  ? "You will be redirected to PayPal to complete payment securely."
-                  : paymentMethod === "razorpay"
-                    ? `Razorpay checkout will open in a secure modal for your ${razorpayCurrency} payment.`
-                    : paymentMethod === "upi"
-                      ? upiLink
-                        ? "You will be redirected to your UPI payment flow."
-                        : "UPI instructions will be shared via support."
-                      : "You'll be redirected to Stripe to complete your payment over a secure SSL connection."}
-              </p>
-              {showReferenceConversion ? (
-                <p className="text-xs text-white/50">
-                  Displayed in {selectedCountryCurrencyCode} using live exchange rates.
-                </p>
-              ) : null}
-            </div>
-
-            {error && <p className="text-sm font-medium text-rose-300">{error}</p>}
+            {error && <p className="text-sm font-medium text-[var(--site-brand-accent-text)]">{error}</p>}
 
 
             {legalNotes.length ? (
-              <div className="space-y-3 rounded-2xl border border-white/10 bg-white/10 p-6 text-xs leading-relaxed text-white/70">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-teal-200/80">Consent required</p>
-                {legalNotes.map((note, index) => (
-                  <label key={note} className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(acceptedLegalNotes[index])}
-                      onChange={(event) =>
-                        setAcceptedLegalNotes((previous) =>
-                          previous.map((value, currentIndex) =>
-                            currentIndex === index ? event.target.checked : value,
-                          ),
-                        )
-                      }
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/30 bg-black/30 text-teal-300 focus:ring-teal-300/70 hover:cursor-pointer"
-                    />
-                    <span>{note}</span>
-                  </label>
-                ))}
-              </div>
+              <p className="text-sm leading-relaxed text-[var(--site-text-muted)]">
+                Upon purchase, you’ll receive your access code and{" "}
+                {item.ctaType === "booking" ? (
+                  <>the meeting link for <strong>{item.title}</strong>.</>
+                ) : (
+                  <>a direct link to enter the course, <strong>{item.title}</strong>.</>
+                )}{" "}
+                They’ll be sent to your email and shown on the confirmation page.
+              </p>
             ) : null}
+
+            <div className="space-y-3 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)]/10 p-6 text-xs leading-relaxed text-[var(--site-text-muted)]">
+              <p>
+                All sales are final. By purchasing, you certify you are at least 18 years of age and agree that you, the client, are fully responsible for your actions using materials provided in any course or product produced by Nehal Patel. There are no refunds.
+              </p>
+              <button type="button" onClick={() => setIsTermsOpen(true)} className="inline-flex font-semibold text-[var(--site-brand-primary-text)] underline underline-offset-2 hover:text-[var(--site-brand-accent-text)]">
+                Read the full Terms &amp; Conditions
+              </button>
+              {item.checkoutNewsletterLabel ? (
+                <label className="flex cursor-pointer items-start gap-3 text-[var(--site-text-muted)]">
+                  <input
+                    type="checkbox"
+                    checked={newsletterOptIn}
+                    onChange={(event) => setNewsletterOptIn(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-brand-primary-text)] focus:ring-[var(--site-brand-primary)]/70 hover:cursor-pointer"
+                  />
+                  <span>{item.checkoutNewsletterLabel}</span>
+                </label>
+              ) : null}
+              {legalNotes.map((note, index) => (
+                <label key={note} className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(acceptedLegalNotes[index])}
+                    onChange={(event) =>
+                      setAcceptedLegalNotes((previous) =>
+                        previous.map((value, currentIndex) =>
+                          currentIndex === index ? event.target.checked : value,
+                        ),
+                      )
+                    }
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-brand-primary-text)] focus:ring-[var(--site-brand-primary)]/70 hover:cursor-pointer"
+                  />
+                  <span>{note}</span>
+                </label>
+              ))}
+            </div>
             <button
               type="submit"
               disabled={isSubmitting || isActionBlocked}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-300 px-6 py-3 text-sm font-semibold text-gray-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--site-brand-primary)] px-6 py-3 text-sm font-semibold text-[var(--site-on-primary)] shadow-lg transition hover:-translate-y-0.5 hover:bg-[var(--site-brand-primary)] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:-translate-y-0 disabled:hover:bg-[var(--site-brand-primary)] disabled:shadow-lg"
             >
               {getSubmitButtonText()}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
         ) : (
-          <div className="space-y-4 text-sm leading-relaxed text-white/70">
+          <div className="space-y-4 text-sm leading-relaxed text-[var(--site-text-muted)]">
             <p>
               {item.checkoutFallbackMessage ||
                 "Stripe checkout links for this offering are being finalised. Email me and you'll receive a private payment link or alternate option within minutes."}
@@ -774,7 +807,7 @@ const PaymentSection = ({ item }) => {
             {backupLink && (
               <a
                 href={backupLink}
-                className="inline-flex items-center gap-2 rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2 text-sm font-semibold text-teal-200 transition hover:border-teal-200 hover:bg-teal-300/20"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-5 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] transition hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-brand-primary)]/20"
               >
                 {backupLabel}
                 <ArrowRight className="h-4 w-4" />
@@ -783,36 +816,19 @@ const PaymentSection = ({ item }) => {
           </div>
         )}
       </div>
-
-      {manualInstructions.length ? (
-        <div className="space-y-4 rounded-2xl border border-teal-300/25 bg-gradient-to-br from-teal-300/10 via-white/10 to-white/5 p-6 text-sm text-white/80">
-          <h4 className="text-sm font-semibold uppercase tracking-[0.3em] text-teal-200/90">Need help completing payment?</h4>
-          <p className="text-xs leading-relaxed text-white/70">
-            If Stripe Checkout is unavailable, choose any alternate method below and we will confirm your order manually.
-          </p>
-          <ul className="space-y-3">
-            {displayedManualInstructions.map((instruction) => (
-              <li
-                key={instruction}
-                className="flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 px-3 py-2 leading-relaxed"
-              >
-                <span>{instruction}</span>
-              </li>
-            ))}
-          </ul>
-          {backupLink && (
-            <a
-              href={backupLink}
-              target={isExternalLink(backupLink) ? "_blank" : undefined}
-              rel={isExternalLink(backupLink) ? "noopener noreferrer" : undefined}
-              className="inline-flex items-center gap-2 self-start rounded-full border border-teal-300/40 bg-teal-300/10 px-4 py-2 text-sm font-semibold text-teal-100 transition hover:border-teal-200 hover:bg-teal-300/20"
-            >
-              {backupLabel}
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          )}
+      {typeof document !== "undefined" && createPortal(<dialog
+        ref={termsDialogRef}
+        onClose={() => setIsTermsOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) setIsTermsOpen(false); }}
+        aria-label="Terms and Conditions"
+        className="storefront-theme m-auto h-[min(85dvh,52rem)] w-[min(94vw,56rem)] max-w-none overflow-hidden rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)] p-3 text-[var(--site-text)] shadow-2xl backdrop:bg-[var(--site-text)]/65 sm:p-5"
+      >
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 className="font-serif text-xl font-semibold text-[var(--site-brand-primary-light-text)]">Terms &amp; Conditions</h2>
+          <button type="button" onClick={() => setIsTermsOpen(false)} aria-label="Close terms" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--site-border)] text-xl text-[var(--site-text-muted)] transition hover:bg-[var(--site-background)] hover:text-[var(--site-text)]">×</button>
         </div>
-      ) : null}
+        <iframe title="Full Terms & Conditions" src="/terms-of-service?embedded=1" className="h-[calc(100%-3.25rem)] w-full rounded-xl border-0 bg-[var(--site-background)]" />
+      </dialog>, document.body)}
     </section>
   );
 };

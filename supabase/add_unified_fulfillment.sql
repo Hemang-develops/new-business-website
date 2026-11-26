@@ -88,6 +88,8 @@ alter table public.storefront_purchases
 alter table public.storefront_purchases
   add column if not exists country text;
 
+notify pgrst, 'reload schema';
+
 create index if not exists storefront_purchases_customer_offering_idx
   on public.storefront_purchases (lower(customer_email), offering_id, fulfillment_version);
 

@@ -40,13 +40,36 @@ Deno.serve(async (req) => {
     const bodyText = await req.text();
     event = await stripe.webhooks.constructEventAsync(bodyText, signature, webhookSecret);
   } catch (err) {
-    console.error(`⚠️ Webhook signature verification failed:`, err.message);
-    return new Response(`Webhook Error: ${err.message}`, { status: 400 });
+    const message = err instanceof Error ? err.message : "Unknown signature verification error.";
+    console.error("Stripe webhook signature verification failed:", message);
+    return new Response(`Webhook Error: ${message}`, { status: 400 });
   }
 
-  // Handle successful checkout
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
+  const checkoutEvents = new Set([
+    "checkout.session.completed",
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.async_payment_failed",
+  ]);
+  if (!checkoutEvents.has(event.type)) {
+    return new Response("Webhook received", { status: 200 });
+  }
+
+  const session = event.data.object as Stripe.Checkout.Session;
+  if (event.type === "checkout.session.async_payment_failed") {
+    console.info("Stripe asynchronous payment failed; fulfillment skipped.", { sessionId: session.id });
+    return new Response("Payment failed; fulfillment skipped", { status: 200 });
+  }
+
+  if (session.payment_status !== "paid") {
+    console.info("Stripe checkout is not paid; fulfillment skipped.", {
+      sessionId: session.id,
+      paymentStatus: session.payment_status,
+      eventType: event.type,
+    });
+    return new Response("Payment not settled; fulfillment skipped", { status: 200 });
+  }
+
+  {
     const metadata = session.metadata || {};
     
     const productId = metadata.productId || metadata.offering_id;
@@ -84,6 +107,7 @@ Deno.serve(async (req) => {
           provider: "stripe",
           amount: session.amount_total,
           currency: session.currency,
+          packageId: metadata.packageId || null,
           country: metadata.country || session.customer_details?.address?.country || null,
           customerName: session.customer_details?.name || `${metadata.firstName || ""} ${metadata.lastName || ""}`.trim() || null,
         },
