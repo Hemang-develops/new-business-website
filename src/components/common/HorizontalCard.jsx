@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { getBrowserRegion, getCountries, getUserCountry, getUsdRates } from "../../services/marketData";
-import { roundUpAestheticAmount } from "../../services/pricing";
+import { parseUsdAmount, roundUpAestheticAmount } from "../../services/pricing";
+import ProductRibbon from "../storefront/ProductRibbon";
 
 const richTextToPlainText = (value) => {
   const html = String(value || "").trim();
@@ -31,6 +32,8 @@ function HorizontalCard({
   description,
   price,
   priceLabel,
+  regularPriceLabel,
+  saleRibbonLabel,
   currency = "$",
   alternativeCurrency = "INR",
   alternativePrice,
@@ -38,6 +41,7 @@ function HorizontalCard({
   buttonLink = "#",
   maxDescriptionLength = 120,
   clickableCard = false,
+  isFree = false,
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasImageError, setHasImageError] = useState(false);
@@ -145,8 +149,7 @@ function HorizontalCard({
     if (price == null) {
       return null;
     }
-    const numeric = Number(String(price).replace(/,/g, ""));
-    return Number.isFinite(numeric) ? numeric : null;
+    return parseUsdAmount(price);
   }, [price]);
   const normalizedPriceLabel = useMemo(() => {
     if (!priceLabel) {
@@ -190,18 +193,27 @@ function HorizontalCard({
     }).format(roundedConverted);
   }, [currency, localCurrency, normalizedPrice, usdRates]);
 
+  const isCardFree = isFree || priceLabel?.toLowerCase?.() === "free" || priceLabel === "Free";
+
   return (
     <div
-      className={`flex h-full w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-xl shadow-black/20 backdrop-blur transition-all duration-300 ease-in-out md:flex-row ${
-        canClickCard ? "cursor-pointer hover:-translate-y-1 hover:border-blue-400 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-blue-400" : ""
+      className={`relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 shadow-xl shadow-lg backdrop-blur transition-all duration-300 ease-in-out md:flex-row ${
+        canClickCard ? "cursor-pointer hover:-translate-y-1 hover:border-[var(--site-brand-primary)] hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-[var(--site-brand-primary)]" : ""
       }`}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       role={canClickCard ? "link" : undefined}
       tabIndex={canClickCard ? 0 : undefined}
     >
+      <ProductRibbon label={saleRibbonLabel || (isCardFree ? "FREE" : "")} />
       <div className="h-48 w-full shrink-0 md:h-auto md:w-2/5">
-        <div className="h-full w-full overflow-hidden">
+        <div className="relative h-full w-full overflow-hidden">
+          {isCardFree && (
+            <div className="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
+              <Sparkles className="h-3 w-3" />
+              <span>Free</span>
+            </div>
+          )}
           {shouldShowImage ? (
             <img
               src={image}
@@ -211,7 +223,7 @@ function HorizontalCard({
               onError={() => setHasImageError(true)}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--site-brand-primary)] to-[var(--site-brand-primary)] text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-text)]">
               No image
             </div>
           )}
@@ -220,23 +232,23 @@ function HorizontalCard({
 
       <div className="flex min-h-[200px] flex-1 flex-col justify-between p-6">
         <div className="flex-1">
-          <h3 className="mb-2 text-lg font-bold leading-tight text-white md:text-xl">{title}</h3>
+          <h3 className="mb-2 text-lg font-bold leading-tight text-[var(--site-text)] md:text-xl">{title}</h3>
 
           {subtitle && (
-            <p className="mb-2 text-xs font-semibold text-gray-300 md:mb-3 md:text-sm">{subtitle}</p>
+            <p className="mb-2 text-xs font-semibold text-[var(--site-text)] md:mb-3 md:text-sm">{subtitle}</p>
           )}
 
           {plainDescription && (
             <div className="mb-3 md:mb-4">
               <div className={`${shouldTruncate && isExpanded ? "max-h-32 overflow-y-auto pr-2" : shouldTruncate ? "max-h-[4.5rem] overflow-hidden" : "min-h-[3.75rem]"}`}>
-                <p className="text-xs font-medium leading-relaxed text-gray-300 md:text-sm">{plainDescription}</p>
+                <p className="text-xs font-medium leading-relaxed text-[var(--site-text-muted)] md:text-sm">{plainDescription}</p>
               </div>
 
               {shouldTruncate && (
                 <button
                   onClick={toggleExpanded}
                   aria-expanded={isExpanded}
-                  className="mt-2 flex items-center gap-1 text-xs font-medium text-blue-400 transition-colors hover:text-blue-300 md:text-sm"
+                  className="mt-2 flex items-center gap-1 text-xs font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-sm"
                 >
                   {isExpanded ? (
                     <>
@@ -255,8 +267,9 @@ function HorizontalCard({
         </div>
 
         <div className="mt-auto flex items-center justify-between">
-          {((normalizedPriceLabel && normalizedPriceLabel.trim()) || (typeof normalizedPrice === "number" && normalizedPrice > 0)) && (
-            <div className="flex flex-wrap items-center gap-2 text-base font-semibold text-white md:text-lg">
+          {((normalizedPriceLabel && normalizedPriceLabel.trim()) || (typeof normalizedPrice === "number" && normalizedPrice > 0) || regularPriceLabel) && (
+            <div className="flex flex-wrap items-center gap-2 text-base font-semibold text-[var(--site-text)] md:text-lg">
+              {regularPriceLabel ? <><span className="text-sm font-normal text-[var(--site-text-muted)] line-through">{regularPriceLabel}</span><span aria-hidden="true" className="text-[var(--site-text-muted)]">→</span></> : null}
               {normalizedPriceLabel ? (
                 <span>{normalizedPriceLabel}</span>
               ) : (
@@ -268,7 +281,7 @@ function HorizontalCard({
             <>
               {isInternalRoute ? (
                 <Link to={buttonLink} className="inline-block">
-                  <button className="flex items-center gap-2 border-none bg-transparent text-sm font-medium text-blue-400 transition-colors hover:text-blue-300 md:text-base">
+                  <button className="flex items-center gap-2 border-none bg-transparent text-sm font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-base">
                     {buttonText}
                     <ArrowRight className="h-3 w-3 md:h-4 md:w-4" />
                   </button>
@@ -281,7 +294,7 @@ function HorizontalCard({
                   rel={isExternalLink ? "noopener noreferrer" : undefined}
                   className="inline-block"
                 >
-                  <button className="flex items-center gap-2 border-none bg-transparent text-sm font-medium text-blue-400 transition-colors hover:text-blue-300 md:text-base">
+                  <button className="flex items-center gap-2 border-none bg-transparent text-sm font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-base">
                     {buttonText}
                     <ArrowRight className="h-3 w-3 md:h-4 md:w-4" />
                   </button>

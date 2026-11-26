@@ -9,7 +9,7 @@ const About = () => {
   const { getSection, getSectionItems } = useSiteSettings();
   const aboutSection = getSection("about");
   const highlights = getSectionItems("about");
-  
+
   useGsapReveal(aboutRef, [highlights.length]);
   useGsapHover(aboutRef, "[data-gsap-hover]", [highlights.length]);
 
@@ -34,33 +34,33 @@ const About = () => {
       ref={aboutRef}
       className="relative min-h-screen overflow-hidden py-20 lg:py-24"
       style={{
-        background: `linear-gradient(to bottom, var(--site-brand-dark, #030406), #0a0a0a)`,
+        background: "linear-gradient(145deg, var(--site-background), var(--site-surface))",
       }}
     >
       {/* Background Ambient Glow */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div 
+        <div
           className="absolute -top-[20%] left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full blur-[150px] opacity-10"
           style={{ backgroundColor: 'var(--site-brand-secondary)' }}
         />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-6">
+      <div className="relative mx-auto max-w-5xl px-6">
         <div className="flex flex-col gap-20 lg:flex-row lg:items-start lg:justify-between">
-          
+
           {/* Left Column: Text Content */}
           <div className="lg:max-w-xl" data-gsap-reveal>
 
 
-            <h2 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl mb-8 leading-[1.1]">
+            <h2 className="text-4xl font-bold tracking-tight text-[var(--site-text)] sm:text-5xl lg:text-6xl mb-8 leading-[1.1]">
               {aboutSection?.heading}
             </h2>
-            
-            <div className="h-1 w-20 bg-teal-300/50 mb-10 rounded-full" />
-            
-            <RichTextContent 
-              value={aboutSection?.description} 
-              className="text-lg leading-relaxed text-white/50 font-medium" 
+
+            <div className="h-1 w-20 bg-[var(--site-brand-primary)]/50 mb-10 rounded-full" />
+
+            <RichTextContent
+              value={aboutSection?.description}
+              className="text-lg leading-relaxed text-[var(--site-text-muted)] font-medium"
             />
 
             {/* Highlights Grid */}
@@ -70,12 +70,12 @@ const About = () => {
                   key={item.key}
                   data-gsap-reveal
                   data-gsap-hover
-                  className="group rounded-3xl border border-white/5 bg-white/[0.03] p-6 transition-all duration-300 hover:border-teal-300/30 hover:bg-white/[0.05]"
+                  className="group rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.03] p-6 transition-all duration-300 hover:border-[var(--site-brand-primary)]/30 hover:bg-[var(--site-surface)]/[0.05]"
                 >
-                  <p className="text-3xl font-bold text-teal-300 mb-2">
+                  <p className="text-3xl font-bold text-[var(--site-brand-primary-text)] mb-2">
                     {item.title}
                   </p>
-                  <div className="text-xs font-medium text-white/40 group-hover:text-white/60">
+                  <div className="text-xs font-medium text-[var(--site-text-muted)] transition-colors group-hover:text-[var(--site-text)]">
                     <RichTextContent value={item.description} />
                   </div>
                 </div>
@@ -85,35 +85,35 @@ const About = () => {
 
           {/* Right Column: Interactive Map & Supporting Info */}
           <div className="lg:w-[45%]" data-gsap-reveal delay="0.2">
-            <div className="relative rounded-[2.5rem] border border-white/5 bg-white/[0.02] p-2 shadow-2xl backdrop-blur-xl">
-              <div className="rounded-[2rem] bg-gray-950/80 p-8">
+            <div className="relative rounded-[2.5rem] border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] p-2 shadow-2xl backdrop-blur-xl">
+              <div className="rounded-[2rem] bg-[var(--site-surface)] p-8">
                 <div className="space-y-8">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-teal-300/60 mb-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-brand-primary-text)] mb-4">
                       {aboutSection?.supportingEyebrow}
                     </p>
-                    <h3 className="text-2xl font-bold text-white mb-4">
+                    <h3 className="text-2xl font-bold text-[var(--site-text)] mb-4">
                       {aboutSection?.supportingHeading}
                     </h3>
-                    <RichTextContent 
-                      value={aboutSection?.supportingDescription} 
-                      className="text-base text-white/40 leading-relaxed font-medium" 
+                    <RichTextContent
+                      value={aboutSection?.supportingDescription}
+                      className="text-base text-[var(--site-text-muted)] leading-relaxed font-medium"
                     />
                   </div>
 
                   {/* World Map Container */}
-                  <div className="relative overflow-hidden rounded-3xl border border-teal-300/10 bg-gradient-to-br from-black/40 to-black/20 p-4 shadow-inner">
-                    <WorldMap 
-                      dots={globalDots} 
-                      lineColor="var(--site-brand-primary)" 
-                      theme="dark" 
+                  <div className="relative overflow-hidden rounded-3xl border border-[var(--site-brand-primary)]/20 bg-[var(--site-surface)] p-4 shadow-inner">
+                    <WorldMap
+                      dots={globalDots}
+                      lineColor="var(--site-brand-primary)"
+                      theme="light"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Decorative Corner Element */}
-              <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-teal-300/5 blur-2xl" />
+              <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-[var(--site-brand-primary)]/5 blur-2xl" />
             </div>
           </div>
         </div>

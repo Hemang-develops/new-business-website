@@ -133,11 +133,11 @@ const chartConfig = {
   },
   purchases: {
     label: "Purchases",
-    color: "#f8fafc",
+    color: "var(--site-brand-primary)",
   },
   subscribers: {
     label: "Subscribers",
-    color: "#93c5fd",
+    color: "var(--site-brand-secondary)",
   },
 } satisfies ChartConfig
 
@@ -166,10 +166,10 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
   })
 
   return (
-    <Card className="@container/card border border-white/10 bg-[linear-gradient(180deg,rgba(18,24,39,0.98),rgba(12,17,29,0.98))] shadow-[0_24px_70px_rgba(0,0,0,0.34)] ring-0">
+    <Card className="@container/card border border-[var(--site-border)] bg-[var(--site-surface)] shadow-lg ring-0">
       <CardHeader>
-        <CardTitle className="text-white">Platform Growth</CardTitle>
-        <CardDescription className="text-[#b2b8c3]">
+        <CardTitle className="text-[var(--site-text-muted)]">Platform Growth</CardTitle>
+        <CardDescription className="text-[var(--site-text-muted)]">
           <span className="hidden @[540px]/card:block">
             Purchases and subscribers over the last 3 months
           </span>
@@ -181,7 +181,7 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
             value={timeRange}
             onValueChange={setTimeRange}
             variant="outline"
-            className="hidden gap-2 rounded-2xl border border-white/12 bg-black/30 p-1 @[767px]/card:flex"
+            className="hidden gap-2 rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/30 p-1 @[767px]/card:flex"
           >
             <ToggleGroupItem value="90d">Last 3 months</ToggleGroupItem>
             <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
@@ -189,13 +189,13 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
           </ToggleGroup>
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger
-              className="flex w-40 border-white/10 bg-black/30 text-white **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
+              className="flex w-40 border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)] **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
               aria-label="Select a value"
             >
               <SelectValue placeholder="Last 3 months" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl border-white/10 bg-[#0f172a] text-white">
+            <SelectContent className="rounded-xl border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]">
               <SelectItem value="90d" className="rounded-lg">
                 Last 3 months
               </SelectItem>
@@ -212,7 +212,7 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[250px] w-full [&_.recharts-cartesian-axis-tick_text]:fill-[#9ca3af] [&_.recharts-cartesian-grid_line]:stroke-white/8"
+          className="aspect-auto h-[250px] w-full [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border/50"
         >
           <AreaChart data={filteredData}>
             <defs>
@@ -241,7 +241,7 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
                 />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--site-border)" />
             <XAxis
               dataKey="date"
               tickLine={false}
@@ -260,7 +260,7 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
               cursor={false}
               content={
                 <ChartTooltipContent
-                  className="border-white/10 bg-[#0f172a] text-white"
+                  className="border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]"
                   labelFormatter={(value) => {
                     return new Date(value).toLocaleDateString("en-US", {
                       month: "short",

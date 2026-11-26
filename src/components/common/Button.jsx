@@ -11,10 +11,10 @@ export function Button({
     'font-semibold rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
-    primary: 'bg-purple-600 text-white hover:bg-purple-700',
-    secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
-    outline: 'border-2 border-purple-600 text-purple-600 hover:bg-purple-50',
-    ghost: 'text-purple-600 hover:bg-purple-50',
+    primary: 'bg-[var(--site-brand-primary)] text-[var(--site-on-primary)] hover:bg-[var(--site-brand-primary-light)] hover:text-[var(--site-on-primary-light)]',
+    secondary: 'bg-[var(--site-surface)] text-[var(--site-text)] hover:bg-[var(--site-background)]',
+    outline: 'border-2 border-[var(--site-brand-primary)] text-[var(--site-brand-primary-text)] hover:bg-[var(--site-brand-primary-light)] hover:text-[var(--site-on-primary-light)]',
+    ghost: 'text-[var(--site-brand-primary-text)] hover:bg-[var(--site-brand-primary-light)] hover:text-[var(--site-on-primary-light)]',
   };
 
   const sizes = {

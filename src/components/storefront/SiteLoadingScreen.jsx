@@ -6,8 +6,7 @@ import { useGsapPulse } from "../../hooks/useGsapMotion";
 
 const loadingMessages = [
   "Aligning your next reality",
-  "Preparing the next frequency",
-  "Gathering the latest live content",
+  "Preparing the next frequency"
 ];
 
 const SiteLoadingScreen = ({
@@ -47,9 +46,9 @@ const SiteLoadingScreen = ({
   return (
     <div 
       ref={loadingRef} 
-      className="relative min-h-screen overflow-hidden text-white"
+      className="storefront-theme relative min-h-screen overflow-hidden"
       style={{
-        background: `linear-gradient(135deg, var(--site-brand-dark, #030406) 0%, #080a0f 100%)`,
+        background: "linear-gradient(145deg, var(--site-background), var(--site-surface))",
       }}
     >
       {/* Dynamic Background Accents */}
@@ -68,13 +67,13 @@ const SiteLoadingScreen = ({
 
       <main className="relative z-10 flex min-h-screen items-center justify-center px-6 py-16">
         <div className="w-full max-w-3xl">
-          <div className="mx-auto overflow-hidden rounded-[2.5rem] border border-white/10 bg-white/[0.02] shadow-[0_40px_100px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
+          <div className="mx-auto overflow-hidden rounded-[2.5rem] border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] shadow-lg backdrop-blur-2xl">
             <div className="grid gap-12 px-8 py-10 md:grid-cols-[1.15fr,0.85fr] md:px-12 md:py-12">
               <div className="space-y-8">
 
 
                 <div className="space-y-6">
-                  <h1 className="text-3xl font-bold leading-tight text-white sm:text-5xl">
+                  <h1 className="text-3xl font-bold leading-tight text-[var(--site-text)] sm:text-5xl">
                     {title}
                   </h1>
                 </div>
@@ -83,7 +82,7 @@ const SiteLoadingScreen = ({
                   {loadingMessages.map((message) => (
                     <div
                       key={message}
-                      className="rounded-full border border-white/5 bg-white/[0.02] px-5 py-2 text-xs font-bold uppercase tracking-widest text-white/30"
+                      className="rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] px-5 py-2 text-xs font-bold uppercase tracking-widest text-[var(--site-text)]"
                     >
                       {message}
                     </div>
@@ -92,11 +91,11 @@ const SiteLoadingScreen = ({
               </div>
 
               <div className="flex items-center justify-center">
-                <div className="relative flex h-[16rem] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-black/40 shadow-inner">
-                  <div className="absolute inset-x-0 top-1/2 h-36 -translate-y-1/2 bg-teal-400/5 blur-3xl" />
+                <div className="relative flex h-[16rem] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-[var(--site-background)]/40 shadow-inner">
+                  <div className="absolute inset-x-0 top-1/2 h-36 -translate-y-1/2 bg-[var(--site-brand-primary)]/5 blur-3xl" />
                   
                   <div className="relative h-36 w-full overflow-hidden" aria-label="Loading frequencies">
-                    <div className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-white/5" />
+                    <div className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-[var(--site-surface)]/5" />
                     <svg
                       className="absolute inset-0 h-full w-full"
                       viewBox="0 0 160 52"
@@ -109,7 +108,7 @@ const SiteLoadingScreen = ({
                         data-gsap-wave
                         d="M0 27 C10 14 18 38 28 25 C39 9 46 45 58 25 C68 5 75 48 86 26 C99 1 107 50 120 26 C132 9 141 38 160 23"
                         data-wave-alt="M0 24 C10 38 18 13 30 27 C40 46 48 5 60 26 C72 49 80 5 91 27 C103 44 112 9 124 26 C137 41 146 15 160 28"
-                        stroke="rgba(45, 212, 191, 0.1)"
+                        stroke="var(--site-border)"
                         strokeWidth="12"
                         strokeLinecap="round"
                       />

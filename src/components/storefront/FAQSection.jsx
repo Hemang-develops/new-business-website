@@ -12,17 +12,17 @@ const FAQItem = ({ faq, isOpen, onToggle }) => {
         className="flex w-full items-start gap-5 text-left group focus:outline-none"
         aria-expanded={isOpen}
       >
-        <span className="mt-0.5 flex-shrink-0 text-blue-500">
+        <span className="mt-0.5 flex-shrink-0 text-[var(--site-brand-primary-text)]">
           {isOpen ? <Minus className="h-5 w-5" strokeWidth={2} /> : <Plus className="h-5 w-5" strokeWidth={2} />}
         </span>
-        <span className="text-[17px] sm:text-lg font-medium text-white/90 group-hover:text-white">
+        <span className="text-[17px] font-medium text-[var(--site-text)] transition-colors group-hover:text-[var(--site-brand-primary-text)] sm:text-lg">
           {faq.question}
         </span>
       </button>
       {isOpen ? (
         <RichTextContent
           value={faq.answer}
-          className="mt-4 pl-10 pr-4 text-[15px] leading-relaxed text-white/60"
+          className="mt-4 pl-10 pr-4 text-[15px] leading-relaxed text-[var(--site-text-muted)]"
         />
       ) : null}
     </div>
@@ -39,11 +39,11 @@ const FAQSection = () => {
   }
 
   return (
-    <section className="bg-gray-950 px-6 py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl flex flex-col md:flex-row gap-12 md:gap-24">
+    <section className="bg-[var(--site-background)] px-6 py-24 sm:py-32">
+      <div className="mx-auto max-w-5xl flex flex-col md:flex-row gap-12 md:gap-24">
         {/* Left Side: Heading */}
         <div className="md:w-1/3 shrink-0">
-          <h2 className="text-[2.75rem] sm:text-5xl font-bold tracking-tight text-white leading-[1.1]">
+          <h2 className="text-[2.75rem] sm:text-5xl font-bold tracking-tight text-[var(--site-text)] leading-[1.1]">
             Frequently<br />asked questions
           </h2>
         </div>

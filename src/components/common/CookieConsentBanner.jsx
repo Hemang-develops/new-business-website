@@ -45,26 +45,26 @@ const CookieConsentBanner = () => {
   if (!isVisible) return null;
 
   return (
-    <div className={`fixed bottom-0 left-0 right-0 z-[60] transition-all duration-500 ease-out ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`}>
-      <div className="border-t border-white/10 bg-gradient-to-r from-slate-950/95 to-slate-900/95 px-5 py-4 backdrop-blur-xl sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-6xl flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className={`storefront-theme fixed bottom-0 left-0 right-0 z-[60] transition-all duration-500 ease-out ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`}>
+      <div className="border-t border-[var(--site-border)] bg-gradient-to-r from-[var(--site-brand-primary)]/95 to-[var(--site-brand-primary)]/95 px-5 py-4 backdrop-blur-xl sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-5xl flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-400/15 flex-shrink-0">
-              <Cookie className="h-5 w-5 text-teal-300" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--site-brand-primary)]/15 flex-shrink-0">
+              <Cookie className="h-5 w-5 text-[var(--site-brand-primary-text)]" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-white/90 leading-5">
+              <p className="text-sm font-medium text-[var(--site-on-primary)] leading-5">
                 We use cookies to enhance your experience. Functional cookies are required for checkout, themes, and admin features.
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
-            <a href="/cookie-policy" className="text-sm font-medium text-teal-300 transition hover:text-teal-200 underline underline-offset-2">
+            <a href="/cookie-policy" className="text-sm font-medium text-[var(--site-brand-primary-text)] transition hover:text-[var(--site-brand-accent-text)] underline underline-offset-2">
               Cookie settings
             </a>
             <button
               onClick={handleAccept}
-              className="rounded-full bg-teal-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-teal-400"
+              className="rounded-full bg-[var(--site-brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]"
             >
               Accept all
             </button>

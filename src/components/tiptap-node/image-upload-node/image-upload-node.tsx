@@ -180,6 +180,7 @@ function useFileUpload(options: UploadOptions) {
   }
 
   const removeFileItem = (fileId: string) => {
+    if (!window.confirm("Remove this image from the upload queue?")) return
     setFileItems((prev) => {
       const fileToRemove = prev.find((item) => item.id === fileId)
       if (fileToRemove?.abortController) {
@@ -193,6 +194,7 @@ function useFileUpload(options: UploadOptions) {
   }
 
   const clearAllFiles = () => {
+    if (!window.confirm(`Clear all ${fileItems.length} images from the upload queue?`)) return
     fileItems.forEach((item) => {
       if (item.abortController) {
         item.abortController.abort()
@@ -508,9 +510,20 @@ export const ImageUploadNode: React.FC<NodeViewProps> = (props) => {
       onClick={handleClick}
     >
       {!hasFiles && (
-        <ImageUploadDragArea onFile={handleUpload}>
-          <DropZoneContent maxSize={maxSize} limit={limit} />
-        </ImageUploadDragArea>
+        <>
+          <ImageUploadDragArea onFile={handleUpload}>
+            <DropZoneContent maxSize={maxSize} limit={limit} />
+          </ImageUploadDragArea>
+          <a
+            href="https://www.remove.bg/upload"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tiptap-image-upload-background-removal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            Remove background
+          </a>
+        </>
       )}
 
       {hasFiles && (

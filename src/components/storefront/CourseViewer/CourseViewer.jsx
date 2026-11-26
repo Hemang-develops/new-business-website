@@ -88,12 +88,14 @@ const CourseViewer = ({ course, modules, items, access }) => {
       );
 
       // 3. Check for achievements (e.g. module completion)
-      if (selectedItem.moduleId) {
-        const moduleItems = updatedItems.filter(i => i.moduleId === selectedItem.moduleId);
+      // ponytail: resolve both snake_case (DB) and camelCase (Edge Function) property names
+      const activeModuleId = selectedItem.module_id || selectedItem.moduleId;
+      if (activeModuleId) {
+        const moduleItems = updatedItems.filter(i => (i.module_id || i.moduleId) === activeModuleId);
         const allModuleCompleted = moduleItems.every(i => i.isCompleted);
         
         if (allModuleCompleted) {
-          const module = modules.find(m => m.id === selectedItem.moduleId);
+          const module = modules.find(m => m.id === activeModuleId);
           setAchievement({
             title: `${module.title} Mastered!`,
             description: `You've successfully completed all lessons in ${module.title}. Keep up the great momentum!`
@@ -155,7 +157,7 @@ const CourseViewer = ({ course, modules, items, access }) => {
     <div className="flex h-[calc(100vh-80px)] overflow-hidden relative">
       {/* Mobile Sidebar Overlay */}
       <div 
-        className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 lg:hidden ${isSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 bg-[var(--site-background)]/60 backdrop-blur-sm z-40 transition-opacity duration-300 lg:hidden ${isSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setIsSidebarOpen(false)}
       />
 
@@ -179,16 +181,16 @@ const CourseViewer = ({ course, modules, items, access }) => {
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-gray-950 relative">
+      <div className="flex-1 overflow-y-auto bg-[var(--site-background)] relative">
         {/* Mobile Header/Trigger */}
-        <div className="lg:hidden sticky top-0 z-30 flex items-center p-4 bg-gray-950/80 backdrop-blur border-b border-white/5">
+        <div className="lg:hidden sticky top-0 z-30 flex items-center p-4 bg-[var(--site-background)]/80 backdrop-blur border-b border-[var(--site-border)]">
           <button 
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2 rounded-xl bg-white/5 text-white/60 hover:text-white"
+            className="p-2 rounded-xl bg-[var(--site-surface)]/5 text-[var(--site-text-muted)] hover:text-[var(--site-text)]"
           >
             <Menu className="w-6 h-6" />
           </button>
-          <span className="ml-4 text-sm font-semibold text-white/80 truncate">
+          <span className="ml-4 text-sm font-semibold text-[var(--site-text)] truncate">
             {selectedItem?.title || 'Course Content'}
           </span>
         </div>

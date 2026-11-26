@@ -1,3 +1,5 @@
+import { siteThemeCssVariables } from "../services/siteSettings";
+
 /**
  * Converts HSL color values to a Hex color string.
  */
@@ -57,11 +59,7 @@ export function generateRandomTheme() {
 export function applyTheme(theme) {
     const root = document.documentElement;
 
-    if (theme.primary) root.style.setProperty('--site-brand-primary', theme.primary);
-    if (theme.primaryLight) root.style.setProperty('--site-brand-primary-light', theme.primaryLight);
-    if (theme.secondary) root.style.setProperty('--site-brand-secondary', theme.secondary);
-    if (theme.accent) root.style.setProperty('--site-brand-accent', theme.accent);
-    if (theme.dark) root.style.setProperty('--site-brand-dark', theme.dark);
+    Object.entries(siteThemeCssVariables(theme)).forEach(([key, value]) => root.style.setProperty(key, value));
 
     // Save to localStorage to persist across reloads
     localStorage.setItem('site-theme', JSON.stringify(theme));

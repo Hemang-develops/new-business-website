@@ -7,7 +7,7 @@ const TablePagination = ({ pageIndex, pageSize, totalItems, onPageChange }) => {
   const lastVisibleEntry = Math.min((currentPageIndex + 1) * pageSize, totalItems);
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-white/60">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--site-border)] pt-4 text-sm text-[var(--site-text-muted)]">
       <p aria-live="polite">
         Showing {firstVisibleEntry}-{lastVisibleEntry} of {totalItems} entries
       </p>
@@ -17,7 +17,7 @@ const TablePagination = ({ pageIndex, pageSize, totalItems, onPageChange }) => {
           onClick={() => onPageChange(currentPageIndex - 1)}
           disabled={currentPageIndex === 0}
           aria-label="Previous page"
-          className="flex size-9 items-center justify-center rounded-md border border-white/15 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex size-9 items-center justify-center rounded-md border border-[var(--site-border)] text-[var(--site-text-muted)] transition hover:bg-[var(--site-surface)]/10 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
@@ -29,7 +29,7 @@ const TablePagination = ({ pageIndex, pageSize, totalItems, onPageChange }) => {
           onClick={() => onPageChange(currentPageIndex + 1)}
           disabled={currentPageIndex >= pageCount - 1}
           aria-label="Next page"
-          className="flex size-9 items-center justify-center rounded-md border border-white/15 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex size-9 items-center justify-center rounded-md border border-[var(--site-border)] text-[var(--site-text-muted)] transition hover:bg-[var(--site-surface)]/10 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronRight size={18} aria-hidden="true" />
         </button>

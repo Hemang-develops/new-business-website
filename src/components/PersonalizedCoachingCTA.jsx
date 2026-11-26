@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useGsapHover, useGsapReveal } from "../hooks/useGsapMotion";
 import { getBrowserRegion, getCountries, getUserCountry, getUsdRates } from "../services/marketData";
-import { roundUpAestheticAmount } from "../services/pricing";
+import { parseUsdAmount, roundUpAestheticAmount } from "../services/pricing";
 import { useOfferingsData } from "../hooks/useOfferingsData";
 import RichTextContent from "./ui/RichTextContent";
 
@@ -25,7 +25,7 @@ const PersonalizedCoachingCTA = () => {
     : null;
   const midpoint = Math.ceil(coachingBenefits.length / 2);
   const benefitColumns = [coachingBenefits.slice(0, midpoint), coachingBenefits.slice(midpoint)];
-  const baseUsdAmount = Number(featuredOffering?.price?.usd || 1111);
+  const baseUsdAmount = parseUsdAmount(featuredOffering?.price?.usd) ?? 1111;
   const browserRegion = useMemo(() => getBrowserRegion(), []);
   const [countryCurrencyCode, setCountryCurrencyCode] = useState("USD");
   const [usdRates, setUsdRates] = useState(null);
@@ -104,60 +104,60 @@ const PersonalizedCoachingCTA = () => {
       id="coaching"
       className="relative min-h-screen overflow-hidden py-20 lg:py-24"
       style={{
-        background: `linear-gradient(to bottom, var(--site-brand-dark, #030406), #0a0a0a)`,
+        background: "linear-gradient(145deg, var(--site-background), var(--site-surface))",
       }}
     >
       {/* Dynamic Background Effects */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div 
+        <div
           className="absolute -top-[10%] right-[10%] h-[700px] w-[700px] rounded-full blur-[150px] opacity-10"
           style={{ backgroundColor: 'var(--site-brand-primary)' }}
         />
-        <div 
+        <div
           className="absolute -bottom-[10%] left-[10%] h-[600px] w-[600px] rounded-full blur-[120px] opacity-10"
           style={{ backgroundColor: 'var(--site-brand-secondary)' }}
         />
       </div>
 
-      <div className="relative mx-auto w-full max-w-6xl px-6">
+      <div className="relative mx-auto w-full max-w-5xl px-6">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl space-y-6" data-gsap-reveal>
 
 
-            <h2 className="text-4xl font-bold tracking-tight text-white sm:text-6xl leading-[1.1]">
+            <h2 className="text-4xl font-bold tracking-tight text-[var(--site-text)] sm:text-6xl leading-[1.1]">
               {coachingSection?.heading}
             </h2>
-            
-            <RichTextContent 
-              value={coachingSection?.description} 
-              className="text-lg leading-relaxed text-white/50 font-medium" 
+
+            <RichTextContent
+              value={coachingSection?.description}
+              className="text-lg leading-relaxed text-[var(--site-text-muted)] font-medium"
             />
           </div>
 
           {/* Investment Card */}
-          <div className="w-full max-w-sm rounded-[2.5rem] border border-white/5 bg-white/[0.02] p-8 md:p-12 backdrop-blur-2xl shadow-2xl overflow-hidden group" data-gsap-reveal>
-            <div className="absolute inset-0 bg-gradient-to-br from-teal-300/[0.03] to-transparent pointer-events-none" />
-            
+          <div className="w-full max-w-sm rounded-[2.5rem] border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] p-8 md:p-12 backdrop-blur-2xl shadow-2xl overflow-hidden group" data-gsap-reveal>
+            <div className="absolute inset-0 bg-gradient-to-br from-[var(--site-brand-primary)]/[0.03] to-transparent pointer-events-none" />
+
             <div className="relative">
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30 mb-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-text)] mb-4">
                 {coachingSection?.supportingEyebrow || "Investment"}
               </p>
-              
+
               <div className="mt-4 flex items-baseline gap-3">
-                <p className="text-5xl font-bold text-white tracking-tight">
+                <p className="text-5xl font-bold text-[var(--site-text)] tracking-tight">
                   {localInvestmentLabel || usdInvestmentLabel}
                 </p>
               </div>
 
               <RichTextContent
                 value={coachingSection?.supportingDescription || "<p>30 days • private Voxer/email support • personalised meditations</p>"}
-                className="mt-8 text-sm leading-relaxed text-white/40 font-medium"
+                className="mt-8 text-sm leading-relaxed text-[var(--site-text-muted)] font-medium"
               />
 
               <Link
                 to={coachingHref}
                 data-gsap-hover
-                className="mt-10 inline-flex w-full h-14 items-center justify-center rounded-2xl bg-teal-300 text-sm font-bold uppercase tracking-widest text-black transition-all hover:bg-teal-200 hover:-translate-y-1 active:scale-95 shadow-[0_20px_40px_rgba(45,212,191,0.2)]"
+                className="mt-10 inline-flex w-full h-14 items-center justify-center rounded-2xl bg-[var(--site-brand-primary)] text-sm font-bold uppercase tracking-widest text-[var(--site-on-primary)] transition-all hover:bg-[var(--site-brand-primary)] hover:-translate-y-1 active:scale-95 shadow-lg"
               >
                 {coachingSection?.primaryCtaLabel || "Become a new you"}
               </Link>
@@ -167,20 +167,20 @@ const PersonalizedCoachingCTA = () => {
 
         <div className="mt-24 grid gap-12 lg:grid-cols-[1.6fr,1fr]">
           {/* Benefits Card */}
-          <div className="relative overflow-hidden rounded-[2.5rem] border border-white/5 bg-white/[0.02] p-8 md:p-16 shadow-2xl backdrop-blur-xl" data-gsap-reveal>
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] p-8 md:p-16 shadow-2xl backdrop-blur-xl" data-gsap-reveal>
             <div className="relative">
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30 mb-8">What&apos;s included</p>
-              <h3 className="text-3xl font-bold text-white mb-12">
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-text)] mb-8">What&apos;s included</p>
+              <h3 className="text-3xl font-bold text-[var(--site-text)] mb-12">
                 {featuredOffering?.title || "Personalised Coaching Immersion"}
               </h3>
-              
+
               <div className="grid gap-12 md:grid-cols-2">
                 {benefitColumns.map((column, columnIndex) => (
                   <ul key={columnIndex} className="space-y-6">
                     {column.map((item) => (
                       <li key={item.key} className="flex items-start gap-4">
-                        <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-teal-300 shadow-[0_0_10px_rgba(45,212,191,0.8)]" />
-                        <span className="text-base font-medium text-white/60 leading-relaxed">{item.title}</span>
+                        <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--site-brand-primary)] shadow-lg" />
+                        <span className="text-base font-medium text-[var(--site-text-muted)] leading-relaxed">{item.title}</span>
                       </li>
                     ))}
                   </ul>
@@ -191,21 +191,21 @@ const PersonalizedCoachingCTA = () => {
 
           {/* Support Card */}
           <div className="flex flex-col gap-6">
-            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/5 bg-white/[0.02] p-8 md:p-12 text-center backdrop-blur-xl shadow-2xl" data-gsap-reveal>
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30 mb-6">Inquiry</p>
-              <p className="text-lg font-medium text-white/60 mb-8 leading-relaxed">
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] p-8 md:p-12 text-center backdrop-blur-xl shadow-2xl" data-gsap-reveal>
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-text)] mb-6">Inquiry</p>
+              <p className="text-lg font-medium text-[var(--site-text-muted)] mb-8 leading-relaxed">
                 Have questions about this immersion? Reach out directly.
               </p>
               <div className="space-y-6">
-                <a 
+                <a
                   href={`mailto:${settings.brand.supportEmail}`}
-                  className="block text-xl font-bold text-white hover:text-teal-300 transition-colors"
+                  className="block text-xl font-bold text-[var(--site-text)] hover:text-[var(--site-brand-primary-text)] transition-colors"
                 >
                   {settings.brand.supportEmail}
                 </a>
                 <a
                   href="/#contact"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-8 text-[11px] font-bold uppercase tracking-widest text-white transition-all hover:bg-white/[0.08] hover:border-white/20 active:scale-95"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.03] px-8 text-[11px] font-bold uppercase tracking-widest text-[var(--site-text)] transition-all hover:bg-[var(--site-surface)]/[0.08] hover:border-[var(--site-border)] active:scale-95"
                 >
                   Send Inquiry
                 </a>

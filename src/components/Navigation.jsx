@@ -34,7 +34,7 @@ const getInitials = (user) => {
 };
 
 const AccountAvatar = ({ user }) => (
-  <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-teal-200/40 bg-teal-300/10 text-xs font-bold text-teal-100">
+  <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 text-xs font-bold text-[var(--site-brand-primary-text)]">
     {user?.profileImage ? (
       <img src={user.profileImage} alt={user?.name || "Account"} className="h-full w-full object-cover" />
     ) : (
@@ -107,10 +107,10 @@ const Navigation = () => {
       if (!root) return;
 
       gsap.to(root, {
-        backgroundColor: isScrolled ? "var(--site-brand-dark, rgba(3, 7, 18, 0.95))" : "rgba(3, 7, 18, 0)",
-        boxShadow: isScrolled ? "0 12px 40px rgba(0, 0, 0, 0.3)" : "0 0 0 rgba(0, 0, 0, 0)",
+        backgroundColor: isScrolled ? "var(--site-surface)" : "transparent",
+        boxShadow: isScrolled ? "0 12px 40px color-mix(in srgb, var(--site-text) 12%, transparent)" : "none",
         backdropFilter: isScrolled ? "blur(20px)" : "blur(0px)",
-        borderBottom: isScrolled ? "1px solid rgba(255,255,255,0.05)" : "1px solid rgba(255,255,255,0)",
+        borderBottom: isScrolled ? "1px solid var(--site-border)" : "1px solid transparent",
         duration: 0.3,
         ease: "power2.out",
       });
@@ -284,12 +284,12 @@ const Navigation = () => {
       <nav
         ref={navRef}
         className={`fixed left-0 right-0 top-0 z-50 transition-all duration-500 ${isScrolled
-            ? "bg-black/40 backdrop-blur-xl border-b border-white/5 py-2"
+            ? "bg-[var(--site-background)]/40 backdrop-blur-xl border-b border-[var(--site-border)] py-2"
             : "bg-transparent py-4"
           }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="text-2xl font-bold text-white tracking-tighter" onClick={closeDrawer}>
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6">
+          <Link to="/" className="text-2xl font-bold text-[var(--site-text)] tracking-tighter" onClick={closeDrawer}>
             {siteSettings.brand.navTitle}
           </Link>
 
@@ -299,7 +299,7 @@ const Navigation = () => {
                 key={link.id}
                 href={link.anchor}
                 onClick={(event) => handleAnchorNavigation(event, link.anchor)}
-                className="text-[11px] font-bold uppercase tracking-[0.4em] text-white/50 transition-colors hover:text-teal-300"
+                className="text-[11px] font-bold uppercase tracking-[0.4em] text-[var(--site-text)] transition-colors hover:text-[var(--site-brand-primary-text)]"
               >
                 {link.label}
               </a>
@@ -313,8 +313,8 @@ const Navigation = () => {
                 type="button"
                 onClick={() => setIsQuickPanelOpen((previous) => !previous)}
                 className={`h-11 inline-flex items-center gap-3 rounded-xl border px-6 text-xs font-bold uppercase tracking-widest transition-all duration-300 ${isQuickPanelOpen
-                  ? "border-teal-300/30 bg-teal-300/10 text-teal-300"
-                  : "border-white/10 text-white/60 hover:border-white/20 hover:text-white"
+                  ? "border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]"
+                  : "border-[var(--site-border)] text-[var(--site-text-muted)] hover:border-[var(--site-brand-primary)] hover:text-[var(--site-text)]"
                   }`}
               >
                 Resources
@@ -331,7 +331,7 @@ const Navigation = () => {
 
             <Link
               to="/sign-in"
-              className="h-11 inline-flex items-center gap-3 rounded-xl border border-white/10 px-5 text-xs font-bold uppercase tracking-widest text-white/60 transition-all duration-300 hover:border-white/20 hover:text-white"
+              className="h-11 inline-flex items-center gap-3 rounded-xl border border-[var(--site-border)] px-5 text-xs font-bold uppercase tracking-widest text-[var(--site-text)] transition-all duration-300 hover:border-[var(--site-border)] hover:text-[var(--site-text)]"
             >
               <AccountAvatar user={user} />
               {accountLabel}
@@ -339,14 +339,14 @@ const Navigation = () => {
 
             <Link
               to={siteSettings.brand.shopHref}
-              className="h-11 inline-flex items-center gap-2 rounded-xl bg-teal-300 px-6 text-xs font-bold uppercase tracking-widest text-black transition-all duration-300 hover:bg-teal-200 hover:-translate-y-0.5 active:scale-95 shadow-[0_10px_30px_rgba(45,212,191,0.2)]"
+              className="h-11 inline-flex items-center gap-2 rounded-xl bg-[var(--site-brand-primary)] px-6 text-xs font-bold uppercase tracking-widest text-[var(--site-on-primary)] transition-all duration-300 hover:bg-[var(--site-brand-primary)] hover:-translate-y-0.5 active:scale-95 shadow-lg"
             >
               {siteSettings.brand.shopLabel}
             </Link>
           </div>
 
           <button
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--site-border)] lg:hidden"
             onClick={toggleDrawer}
             aria-label="Toggle navigation"
             aria-expanded={isDrawerOpen}
@@ -354,9 +354,9 @@ const Navigation = () => {
           >
             <span className="sr-only">Toggle menu</span>
             <div className="space-y-1.5">
-              <span className="block h-0.5 w-6 bg-white" />
-              <span className="block h-0.5 w-6 bg-white/60" />
-              <span className="block h-0.5 w-6 bg-white/30" />
+              <span className="block h-0.5 w-6 bg-[var(--site-surface)]" />
+              <span className="block h-0.5 w-6 bg-[var(--site-surface)]/60" />
+              <span className="block h-0.5 w-6 bg-[var(--site-surface)]/30" />
             </div>
           </button>
         </div>
@@ -370,17 +370,17 @@ const Navigation = () => {
 
       <div
         ref={quickPanelRef}
-        className="fixed right-6 top-24 z-50 hidden w-[28rem] max-h-[80vh] flex flex-col rounded-[2.5rem] border border-white/5 bg-gray-950/95 shadow-[0_40px_100px_rgba(0,0,0,0.6)] backdrop-blur-3xl lg:block overflow-hidden"
+        className="fixed right-6 top-24 z-50 hidden w-[28rem] max-h-[80vh] flex flex-col rounded-[2.5rem] border border-[var(--site-border)] bg-[var(--site-background)]/95 shadow-lg backdrop-blur-3xl lg:block overflow-hidden"
         style={{ transformOrigin: 'top right', visibility: 'hidden', opacity: 0 }}
       >
         <div className="p-10 pb-4 flex items-center justify-between shrink-0">
           <div className="space-y-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-teal-300/80">Navigation</p>
-            <h2 className="text-2xl font-bold text-white tracking-tight">Resource Hub</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-brand-primary-text)]">Navigation</p>
+            <h2 className="text-2xl font-bold text-[var(--site-text)] tracking-tight">Resource Hub</h2>
           </div>
           <button
             onClick={() => setIsQuickPanelOpen(false)}
-            className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-white/20 hover:bg-white/10 hover:text-white transition-all duration-200"
+            className="w-10 h-10 rounded-xl bg-[var(--site-surface)]/5 flex items-center justify-center text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/10 hover:text-[var(--site-text)] transition-all duration-200"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -393,7 +393,7 @@ const Navigation = () => {
             if (group.items.length === 0) return null;
             return (
               <div key={groupKey} className="quick-group space-y-5">
-                <h3 className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em] px-1">{group.title}</h3>
+                <h3 className="text-[10px] font-bold text-[var(--site-text)] uppercase tracking-[0.3em] px-1">{group.title}</h3>
                 <div className="grid grid-cols-1 gap-2.5">
                   {group.items.map((item) => {
                     const isExternal = item.href.startsWith("http");
@@ -405,17 +405,17 @@ const Navigation = () => {
                         target={isExternal ? "_blank" : undefined}
                         rel={isExternal ? "noopener noreferrer" : undefined}
                         onClick={(event) => handleQuickLinkNavigation(event, item.href)}
-                        className="quick-item group flex items-center gap-5 rounded-2xl border border-white/[0.03] bg-white/[0.02] p-4 transition-all duration-300 hover:border-teal-300/30 hover:bg-teal-300/5"
+                        className="quick-item group flex items-center gap-5 rounded-2xl border border-[var(--site-border)]/[0.03] bg-[var(--site-surface)]/[0.02] p-4 transition-all duration-300 hover:border-[var(--site-brand-primary)]/30 hover:bg-[var(--site-brand-primary)]/5"
                       >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.03] text-white/30 transition-all duration-300 group-hover:bg-teal-300/20 group-hover:text-teal-300 group-hover:scale-110">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--site-surface)]/[0.03] text-[var(--site-text-muted)] transition-all duration-300 group-hover:bg-[var(--site-brand-primary)]/20 group-hover:text-[var(--site-brand-primary-text)] group-hover:scale-110">
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
-                          <span className="font-bold text-white/60 group-hover:text-white transition-colors block">{item.label}</span>
-                          {isExternal && <span className="text-[10px] font-bold uppercase tracking-widest text-white/20 group-hover:text-teal-300/40">External Source</span>}
+                          <span className="font-bold text-[var(--site-text)] group-hover:text-[var(--site-text)] transition-colors block">{item.label}</span>
+                          {isExternal && <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--site-text)] group-hover:text-[var(--site-brand-primary-text)]">External Source</span>}
                         </div>
                         <div className="opacity-0 -translate-x-3 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
-                          <svg className="w-5 h-5 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <svg className="w-5 h-5 text-[var(--site-brand-primary-text)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                             <path d="M5 12h14M12 5l7 7-7 7" />
                           </svg>
                         </div>
@@ -428,17 +428,17 @@ const Navigation = () => {
           })}
         </div>
 
-        <div className="p-10 pt-4 border-t border-white/5 shrink-0">
-          <div className="relative group overflow-hidden rounded-2xl bg-teal-300/5 p-5 border border-white/5 transition-all duration-300 hover:border-teal-300/20">
+        <div className="p-10 pt-4 border-t border-[var(--site-border)] shrink-0">
+          <div className="relative group overflow-hidden rounded-2xl bg-[var(--site-brand-primary)]/5 p-5 border border-[var(--site-border)] transition-all duration-300 hover:border-[var(--site-brand-primary)]/20">
             <div className="relative z-10 flex items-center gap-5">
-              <div className="w-10 h-10 rounded-full bg-teal-300/20 flex items-center justify-center shrink-0">
-                <Heart className="w-5 h-5 text-teal-300" />
+              <div className="w-10 h-10 rounded-full bg-[var(--site-brand-primary)]/20 flex items-center justify-center shrink-0">
+                <Heart className="w-5 h-5 text-[var(--site-brand-primary-text)]" />
               </div>
               <div className="text-sm">
-                <p className="font-bold text-white/80">Personalized Support</p>
-                <p className="text-white/40 font-medium mt-0.5">
+                <p className="font-bold text-[var(--site-text)]">Personalized Support</p>
+                <p className="text-[var(--site-text-muted)] font-medium mt-0.5">
                   Reach out at
-                  <a className="ml-1 font-bold text-teal-300 hover:underline" href={`mailto:${siteSettings.brand.supportEmail}`}>
+                  <a className="ml-1 font-bold text-[var(--site-brand-primary-text)] hover:underline" href={`mailto:${siteSettings.brand.supportEmail}`}>
                     {siteSettings.brand.supportEmail}
                   </a>
                 </p>
@@ -451,22 +451,22 @@ const Navigation = () => {
       {/* Mobile Drawer */}
       <div
         id="mobile-navigation-drawer"
-        className={`fixed inset-0 z-[60] bg-black/90 backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-[60] bg-[var(--site-background)]/90 backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
           isDrawerOpen ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"
         }`}
         onClick={closeDrawer}
       >
         <div
-          className={`ml-auto flex h-full w-full max-w-sm flex-col border-l border-white/10 bg-gray-950 transition-transform duration-300 ease-out ${
+          className={`ml-auto flex h-full w-full max-w-sm flex-col border-l border-[var(--site-border)] bg-[var(--site-background)] transition-transform duration-300 ease-out ${
             isDrawerOpen ? "translate-x-0" : "translate-x-full"
           }`}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="p-8 flex items-center justify-between border-b border-white/5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-teal-300/80">Menu</p>
+          <div className="p-8 flex items-center justify-between border-b border-[var(--site-border)]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-brand-primary-text)]">Menu</p>
             <button
               onClick={closeDrawer}
-              className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 text-white/40"
+              className="h-10 w-10 flex items-center justify-center rounded-xl bg-[var(--site-surface)]/5 text-[var(--site-text-muted)]"
               aria-label="Close navigation"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -477,13 +477,13 @@ const Navigation = () => {
 
           <div className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-12">
             <div className="space-y-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/20 mb-6">Navigation</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--site-text)] mb-6">Navigation</p>
               {anchorLinks.map((link) => (
                 <a
                   key={link.id}
                   href={link.anchor}
                   onClick={(event) => handleAnchorNavigation(event, link.anchor, true)}
-                  className="drawer-item block text-2xl font-bold text-white/60 transition-colors hover:text-teal-300"
+                  className="drawer-item block text-2xl font-bold text-[var(--site-text)] transition-colors hover:text-[var(--site-brand-primary-text)]"
                 >
                   {link.label}
                 </a>
@@ -492,14 +492,14 @@ const Navigation = () => {
                 <Link
                   to={siteSettings.brand.shopHref}
                   onClick={closeDrawer}
-                  className="drawer-item h-14 inline-flex items-center justify-center rounded-2xl bg-teal-300 text-sm font-bold uppercase tracking-widest text-black"
+                  className="drawer-item h-14 inline-flex items-center justify-center rounded-2xl bg-[var(--site-brand-primary)] text-sm font-bold uppercase tracking-widest text-[var(--site-on-primary)]"
                 >
                   {siteSettings.brand.shopLabel}
                 </Link>
                 <Link
                   to="/sign-in"
                   onClick={closeDrawer}
-                  className="drawer-item h-14 inline-flex items-center justify-center rounded-2xl border border-white/10 px-5 text-sm font-bold uppercase tracking-widest text-white/60"
+                  className="drawer-item h-14 inline-flex items-center justify-center rounded-2xl border border-[var(--site-border)] px-5 text-sm font-bold uppercase tracking-widest text-[var(--site-text)]"
                 >
                   Account Access
                 </Link>
@@ -510,7 +510,7 @@ const Navigation = () => {
               if (group.items.length === 0) return null;
               return (
                 <div key={groupKey} className="drawer-item space-y-6">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/20">{group.title}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--site-text)]">{group.title}</p>
                   <div className="grid grid-cols-1 gap-3">
                     {group.items.map((item) => {
                       const Icon = iconMap[item.icon] || Mail;
@@ -519,9 +519,9 @@ const Navigation = () => {
                           key={item.label}
                           href={item.href}
                           onClick={(event) => handleQuickLinkNavigation(event, item.href, true)}
-                          className="flex items-center gap-5 rounded-2xl border border-white/5 bg-white/[0.02] p-4 text-sm font-bold text-white/60"
+                          className="flex items-center gap-5 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] p-4 text-sm font-bold text-[var(--site-text)]"
                         >
-                          <span className="text-white/20"><Icon className="h-5 w-5" /></span>
+                          <span className="text-[var(--site-text-muted)]"><Icon className="h-5 w-5" /></span>
                           <span>{item.label}</span>
                         </a>
                       );
@@ -531,11 +531,11 @@ const Navigation = () => {
               );
             })}
 
-            <div className="drawer-item rounded-[2rem] border border-white/5 bg-teal-300/5 p-8">
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-teal-300 mb-4">Manifestation Support</p>
-              <p className="text-sm text-white/40 leading-relaxed font-medium">
+            <div className="drawer-item rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-brand-primary)]/5 p-8">
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--site-brand-primary-text)] mb-4">Manifestation Support</p>
+              <p className="text-sm text-[var(--site-text-muted)] leading-relaxed font-medium">
                 Email
-                <a href={`mailto:${siteSettings.brand.supportEmail}`} className="mx-1 font-bold text-white/80 hover:text-teal-300">
+                <a href={`mailto:${siteSettings.brand.supportEmail}`} className="mx-1 font-bold text-[var(--site-text)] hover:text-[var(--site-brand-primary-text)]">
                   {siteSettings.brand.supportEmail}
                 </a>
                 to discuss your next quantum leap.

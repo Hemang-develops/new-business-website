@@ -111,14 +111,14 @@ const Buy = () => {
 
   if (siteError) {
     return (
-      <div className="relative min-h-screen overflow-hidden bg-gray-950 text-white">
+      <div className="storefront-theme relative min-h-screen overflow-hidden">
         <main className="relative z-10 flex min-h-screen items-center justify-center px-6 py-16">
-          <div className="mx-auto max-w-2xl rounded-3xl border border-rose-300/20 bg-black/50 p-8 text-center">
-            <h1 className="text-3xl font-semibold text-white">Unable to load site content</h1>
-            <p className="mt-4 text-base leading-relaxed text-white/65">
+          <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--site-brand-accent)]/20 bg-[var(--site-background)]/50 p-8 text-center">
+            <h1 className="text-3xl font-semibold text-[var(--site-text)]">Unable to load site content</h1>
+            <p className="mt-4 text-base leading-relaxed text-[var(--site-text-muted)]">
               The latest website data could not be loaded, so the page has been paused instead of showing outdated content.
             </p>
-            <p className="mt-6 text-sm text-rose-200/80">{siteError.message || "Please try refreshing the page."}</p>
+            <p className="mt-6 text-sm text-[var(--site-brand-accent-text)]">{siteError.message || "Please try refreshing the page."}</p>
           </div>
         </main>
       </div>
@@ -130,7 +130,7 @@ const Buy = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gray-950 text-white">
+    <div className="storefront-theme relative min-h-screen overflow-hidden">
       <Navigation />
       {isDetailRoute ? (
         isLoading ? (

@@ -239,14 +239,14 @@ const UserProfile = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-teal-200/80">
+        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--site-brand-primary-text)]">
           Account access
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {isAdmin && (
             <Link
               to="/admin"
-              className="inline-flex items-center rounded-full border border-teal-300/50 px-4 py-2 text-sm font-semibold text-teal-100 transition hover:border-teal-300 hover:text-teal-200"
+              className="inline-flex items-center rounded-full border border-[var(--site-brand-primary)]/50 px-4 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] transition hover:border-[var(--site-brand-accent)] hover:text-[var(--site-brand-accent-text)]"
             >
               Manage website
             </Link>
@@ -254,7 +254,7 @@ const UserProfile = () => {
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-rose-200/50 hover:text-rose-100"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--site-border)] px-4 py-2 text-sm font-semibold text-[var(--site-text)] transition hover:border-[var(--site-brand-accent)]/50 hover:text-[var(--site-brand-accent-text)]"
           >
             <LogOut className="h-4 w-4" />
             Sign out
@@ -262,15 +262,15 @@ const UserProfile = () => {
         </div>
       </div>
       <div className="flex flex-col gap-6 lg:flex-row">
-        <aside className={`w-full rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/20 ${isAdmin ? "" : "lg:w-[360px] lg:shrink-0"}`}>
+        <aside className={`w-full rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-5 shadow-2xl shadow-lg ${isAdmin ? "" : "lg:w-[360px] lg:shrink-0"}`}>
           <div className="flex items-center justify-between gap-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/60">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--site-text)]">
               Profile details
             </p>
             <button
               type="button"
               onClick={() => setIsEditOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/75 transition hover:border-teal-300/60 hover:text-teal-100"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-border)] text-[var(--site-text-muted)] transition hover:border-[var(--site-brand-primary)]/60 hover:text-[var(--site-brand-primary-text)]"
               aria-label="Edit profile"
             >
               <Pencil className="h-4 w-4" />
@@ -279,7 +279,7 @@ const UserProfile = () => {
 
           <div className="mt-6 flex flex-col items-center text-center">
             <div className="relative">
-              <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full border border-teal-200/30 bg-teal-300/10 text-4xl font-semibold text-teal-100 shadow-xl shadow-teal-950/30">
+              <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full border border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 text-4xl font-semibold text-[var(--site-brand-primary-text)] shadow-lg">
                 {profileData.profileImage ? (
                   <img src={profileData.profileImage} alt={displayName} className="h-full w-full object-cover" />
                 ) : (
@@ -289,32 +289,32 @@ const UserProfile = () => {
               <button
                 type="button"
                 onClick={() => setIsEditOpen(true)}
-                className="absolute bottom-1 right-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-teal-300 text-gray-950 shadow-lg transition hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-70"
+                className="absolute bottom-1 right-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--site-border)] bg-[var(--site-brand-primary)] text-[var(--site-on-primary)] shadow-lg transition hover:bg-[var(--site-brand-primary)] disabled:cursor-not-allowed disabled:opacity-70"
                 aria-label="Edit profile picture"
               >
                 <Camera className="h-5 w-5" />
               </button>
             </div>
 
-            <h2 className="mt-5 text-2xl font-semibold text-white">{displayName}</h2>
-            <p className="mt-1 break-all text-sm text-white/65">{profileData.email}</p>
+            <h2 className="mt-5 text-2xl font-semibold text-[var(--site-text)]">{displayName}</h2>
+            <p className="mt-1 break-all text-sm text-[var(--site-text-muted)]">{profileData.email}</p>
           </div>
 
-          <dl className="mt-6 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-4">
+          <dl className="mt-6 space-y-3 rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-4">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Birthday</dt>
-              <dd className="mt-1 text-sm text-white/85">{profileData.birthday || "Not added yet"}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-text)]">Birthday</dt>
+              <dd className="mt-1 text-sm text-[var(--site-text-muted)]">{profileData.birthday || "Not added yet"}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Account</dt>
-              <dd className="mt-1 text-sm text-white/85">{isAdmin ? "Admin" : "Member"}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-text)]">Account</dt>
+              <dd className="mt-1 text-sm text-[var(--site-text-muted)]">{isAdmin ? "Admin" : "Member"}</dd>
             </div>
           </dl>
         </aside>
 
         {!isAdmin && <section className="min-w-0 flex-1">
           {/* Tab bar */}
-          <div className="mb-4 flex gap-1 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+          <div className="mb-4 flex gap-1 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-1">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -324,8 +324,8 @@ const UserProfile = () => {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${isActive
-                      ? "bg-teal-300/15 text-teal-100 shadow-sm border border-teal-300/20"
-                      : "text-white/50 hover:text-white/80"
+                      ? "bg-[var(--site-brand-primary)]/15 text-[var(--site-text)] shadow-sm border border-[var(--site-brand-primary)]/20"
+                      : "border border-transparent text-[var(--site-text-muted)] transition-colors hover:border-[var(--site-brand-primary)]/30 hover:bg-[var(--site-brand-primary)]/10 hover:text-[var(--site-text)]"
                     }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -344,7 +344,7 @@ const UserProfile = () => {
 
       {isEditOpen && (
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/65 p-4 backdrop-contrast-50"
+          className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[var(--site-background)]/65 p-4 backdrop-contrast-50"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeEditDialog();
@@ -352,30 +352,30 @@ const UserProfile = () => {
         >
           <form
             onSubmit={handleProfileSave}
-            className="w-full max-w-xl rounded-3xl border border-white/10 bg-gray-950 p-5 text-white shadow-2xl shadow-black/50"
+            className="w-full max-w-xl rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)] p-5 text-[var(--site-text-muted)] shadow-2xl shadow-lg"
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-edit-title"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-200/75">Edit profile</p>
-                <h3 id="profile-edit-title" className="mt-2 text-2xl font-semibold text-white">
+                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--site-brand-primary-text)]">Edit profile</p>
+                <h3 id="profile-edit-title" className="mt-2 text-2xl font-semibold text-[var(--site-text)]">
                   Profile details
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={closeEditDialog}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:border-white/40 hover:text-white"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-border)] text-[var(--site-text-muted)] transition hover:border-[var(--site-brand-primary)] hover:text-[var(--site-text)]"
                 aria-label="Close profile editor"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:flex-row sm:items-center">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-teal-200/30 bg-teal-300/10 text-2xl font-semibold text-teal-100">
+            <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-4 sm:flex-row sm:items-center">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 text-2xl font-semibold text-[var(--site-brand-primary-text)]">
                 {draftProfileData.profileImage ? (
                   <img src={draftProfileData.profileImage} alt={displayName} className="h-full w-full object-cover" />
                 ) : (
@@ -383,8 +383,8 @@ const UserProfile = () => {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-white">Profile picture</p>
-                <p className="mt-1 text-sm text-white/55">Upload a JPG, PNG, or WebP image for your account.</p>
+                <p className="text-sm font-semibold text-[var(--site-text)]">Profile picture</p>
+                <p className="mt-1 text-sm text-[var(--site-text-muted)]">Upload a JPG, PNG, or WebP image for your account.</p>
               </div>
               <div>
                 <ImageUploader
@@ -397,30 +397,30 @@ const UserProfile = () => {
 
             <div className="mt-6 flex flex-col gap-4 sm:flex-row">
               <label className="block flex-1 space-y-2">
-                <span className="text-sm text-white/75">First name</span>
+                <span className="text-sm text-[var(--site-text-muted)]">First name</span>
                 <Input
                   type="text"
                   name="firstName"
                   value={draftProfileData.firstName}
                   onChange={handleDraftChange}
-                  className="border-white/15 bg-black/30 text-white focus-visible:border-teal-300"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)] focus-visible:border-[var(--site-brand-primary)]"
                 />
               </label>
               <label className="block flex-1 space-y-2">
-                <span className="text-sm text-white/75">Last name</span>
+                <span className="text-sm text-[var(--site-text-muted)]">Last name</span>
                 <Input
                   type="text"
                   name="lastName"
                   value={draftProfileData.lastName}
                   onChange={handleDraftChange}
-                  className="border-white/15 bg-black/30 text-white focus-visible:border-teal-300"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)] focus-visible:border-[var(--site-brand-primary)]"
                 />
               </label>
             </div>
 
             <div className="mt-4 space-y-4">
               <label className="block space-y-2">
-                <span className="text-sm text-white/75">Email</span>
+                <span className="text-sm text-[var(--site-text-muted)]">Email</span>
                 <Input
                   type="email"
                   name="email"
@@ -428,18 +428,18 @@ const UserProfile = () => {
                   readOnly
                   disabled
                   title="Email cannot be changed from account settings."
-                  className="border-white/15 bg-black/30 text-white/60"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]"
                 />
               </label>
 
               <label className="block space-y-2">
-                <span className="text-sm text-white/75">Birthday</span>
+                <span className="text-sm text-[var(--site-text-muted)]">Birthday</span>
                 <Input
                   type="date"
                   name="birthday"
                   value={draftProfileData.birthday}
                   onChange={handleDraftChange}
-                  className="border-white/15 bg-black/30 text-white focus-visible:border-teal-300"
+                  className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)] focus-visible:border-[var(--site-brand-primary)]"
                 />
               </label>
             </div>
@@ -448,14 +448,14 @@ const UserProfile = () => {
               <button
                 type="button"
                 onClick={closeEditDialog}
-                className="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/80 transition hover:border-white/35 hover:text-white"
+                className="inline-flex items-center justify-center rounded-full border border-[var(--site-border)] px-5 py-2.5 text-sm font-semibold text-[var(--site-text)] transition hover:border-[var(--site-border)] hover:text-[var(--site-text)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isProfileSaving}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-sm font-semibold text-gray-950 transition hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--site-brand-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <Check className="h-4 w-4" />
                 {isProfileSaving ? "Saving..." : "Save details"}

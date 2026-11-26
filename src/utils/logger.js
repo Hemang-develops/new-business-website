@@ -14,7 +14,7 @@ export const logger = {
    */
   info(message, context = {}) {
     if (import.meta.env.DEV) {
-      console.log(`%c[INFO] ${message}`, "color: #38bdf8; font-weight: bold;", context);
+      console.log(`[INFO] ${message}`, context);
     }
     if (isSentryEnabled()) {
       Sentry.addBreadcrumb({
@@ -76,7 +76,7 @@ export const logger = {
     }
     
     if (import.meta.env.DEV) {
-      console.log(`%c[USER SET]`, "color: #10b981; font-weight: bold;", { id: user.id, email: user.email });
+      console.log(`[USER SET]`, { id: user.id, email: user.email });
     }
 
     if (isSentryEnabled()) {
@@ -93,7 +93,7 @@ export const logger = {
    */
   clearUser() {
     if (import.meta.env.DEV) {
-      console.log(`%c[USER CLEARED]`, "color: #f43f5e; font-weight: bold;");
+      console.log(`[USER CLEARED]`);
     }
     if (isSentryEnabled()) {
       Sentry.setUser(null);

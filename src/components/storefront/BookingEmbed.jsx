@@ -107,11 +107,11 @@ const BookingEmbed = ({ item }) => {
   }
 
   return (
-    <section className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-8 text-white/90 shadow-2xl backdrop-blur">
+    <section className="space-y-6 rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 p-8 text-[var(--site-text-muted)] shadow-2xl backdrop-blur">
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-teal-200/80">Booking</p>
-        <h3 className="text-2xl font-semibold text-white">{bookingLabel}</h3>
-        <p className="text-sm leading-relaxed text-white/70">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--site-brand-primary-text)]">Booking</p>
+        <h3 className="text-2xl font-semibold text-[var(--site-text)]">{bookingLabel}</h3>
+        <p className="text-sm leading-relaxed text-[var(--site-text-muted)]">
           {booking.durationMinutes ? `${booking.durationMinutes}-minute ${sessionFormatLabel.toLowerCase()}.` : sessionFormatLabel}
           {" "}Choose a time that feels aligned and confirm your session instantly.
         </p>
@@ -120,13 +120,13 @@ const BookingEmbed = ({ item }) => {
       {isSynced ? (
         <>
           {confirmedBooking ? (
-            <div className="space-y-4 rounded-2xl border border-teal-300/40 bg-teal-300/10 p-5 text-teal-50">
+            <div className="space-y-4 rounded-2xl border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 p-5 text-[var(--site-brand-primary-text)]">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-200" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--site-brand-primary-text)]" />
                 <p className="font-semibold">Your session is booked.</p>
               </div>
               {confirmedBooking.startTime ? (
-                <p className="flex items-center gap-2 text-sm text-teal-50/90">
+                <p className="flex items-center gap-2 text-sm text-[var(--site-brand-primary-text)]">
                   <CalendarDays className="h-4 w-4 shrink-0" />
                   {formatScheduledDate(confirmedBooking.startTime)}
                 </p>
@@ -137,7 +137,7 @@ const BookingEmbed = ({ item }) => {
                     href={confirmedBooking.videoCallUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-teal-200 px-4 py-2 text-sm font-semibold text-gray-950 transition hover:bg-teal-100"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--site-brand-primary)] px-4 py-2 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]"
                   >
                     <Video className="h-4 w-4" />
                     Join meeting
@@ -145,14 +145,14 @@ const BookingEmbed = ({ item }) => {
                 ) : null}
                 <Link
                   to="/sign-in?tab=meetings"
-                  className="inline-flex items-center rounded-full border border-teal-200/45 px-4 py-2 text-sm font-semibold text-teal-50 transition hover:bg-teal-200/10"
+                  className="inline-flex items-center rounded-full border border-[var(--site-brand-primary)]/45 px-4 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] transition hover:bg-[var(--site-brand-primary)]/10"
                 >
                   {isAuthenticated ? "View My Meetings" : "Sign in to view meetings"}
                 </Link>
               </div>
             </div>
           ) : null}
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950/80">
+          <div className="overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)]/80">
             <Cal
               key={calEmbedKey}
               namespace={calNamespace}
@@ -166,7 +166,7 @@ const BookingEmbed = ({ item }) => {
             href={booking.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2 text-sm font-semibold text-teal-100 transition hover:border-teal-200 hover:bg-teal-300/20"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-5 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] transition hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-brand-primary)]/20"
           >
             Open booking page
             <ExternalLink className="h-4 w-4" />
@@ -174,7 +174,7 @@ const BookingEmbed = ({ item }) => {
         </>
       ) : (
         <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-white/70">
+          <p className="text-sm leading-relaxed text-[var(--site-text-muted)]">
             {booking.lastError
               ? `Booking sync failed: ${booking.lastError}`
               : item.checkoutFallbackMessage || "Booking is being prepared right now. Use the fallback contact path below while we finish syncing your calendar event."}
@@ -184,7 +184,7 @@ const BookingEmbed = ({ item }) => {
               href={item.actionLink}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2 text-sm font-semibold text-teal-100 transition hover:border-teal-200 hover:bg-teal-300/20"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-5 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] transition hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-brand-primary)]/20"
             >
               Use fallback
               <ArrowRight className="h-4 w-4" />

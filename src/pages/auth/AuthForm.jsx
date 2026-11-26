@@ -55,51 +55,51 @@ const SignInForm = () => {
       <button
         type="button"
         onClick={handleGoogleSignIn}
-        className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+        className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/5 px-5 py-3 text-sm font-semibold text-[var(--site-text)] transition hover:border-[var(--site-border)] hover:bg-[var(--site-surface)]/10"
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <path d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z" fill="#4285F4" />
-          <path d="M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.344 0-4.3282-1.5836-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z" fill="#34A853" />
-          <path d="M3.964 10.71A5.41 5.41 0 0 1 3.6818 9c0-.5891.1009-1.1618.2822-1.71V4.9582H.9574A8.9959 8.9959 0 0 0 0 9c0 1.4514.3477 2.8255.9574 4.0418L3.964 10.71z" fill="#FBBC05" />
-          <path d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.4382 2.0168.9574 4.9582L3.964 7.29C4.6718 5.1632 6.656 3.5795 9 3.5795z" fill="#EA4335" />
+        <svg className="text-[var(--site-brand-primary-text)]" width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z" fill="currentColor" />
+          <path d="M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.344 0-4.3282-1.5836-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z" fill="currentColor" />
+          <path d="M3.964 10.71A5.41 5.41 0 0 1 3.6818 9c0-.5891.1009-1.1618.2822-1.71V4.9582H.9574A8.9959 8.9959 0 0 0 0 9c0 1.4514.3477 2.8255.9574 4.0418L3.964 10.71z" fill="currentColor" />
+          <path d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.4382 2.0168.9574 4.9582L3.964 7.29C4.6718 5.1632 6.656 3.5795 9 3.5795z" fill="currentColor" />
         </svg>
         Continue with Google
       </button>
 
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/10" />
-        <span className="text-xs text-white/40">or</span>
-        <div className="h-px flex-1 bg-white/10" />
+        <div className="h-px flex-1 bg-[var(--site-surface)]/10" />
+        <span className="text-xs text-[var(--site-text-muted)]">or</span>
+        <div className="h-px flex-1 bg-[var(--site-surface)]/10" />
       </div>
 
       <form className="space-y-5" onSubmit={handleSubmit}>
         <label className="block space-y-2">
-          <span className="text-sm text-white/75">Email</span>
+          <span className="text-sm text-[var(--site-text-muted)]">Email</span>
           <Input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-white/15 bg-black/30 focus-visible:border-teal-300"
+            className="border-[var(--site-border)] bg-[var(--site-background)]/30 focus-visible:border-[var(--site-brand-primary)]"
             placeholder="you@example.com"
             required
           />
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm text-white/75">Password</span>
+          <span className="text-sm text-[var(--site-text-muted)]">Password</span>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="border-white/15 bg-black/30 pr-10 focus-visible:border-teal-300"
+              className="border-[var(--site-border)] bg-[var(--site-background)]/30 pr-10 focus-visible:border-[var(--site-brand-primary)]"
               placeholder="Your password"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-3 flex items-center text-white/40 hover:text-white/70"
+              className="absolute inset-y-0 right-3 flex items-center text-[var(--site-text-muted)] hover:text-[var(--site-text)]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               <EyeIcon open={showPassword} />
@@ -108,21 +108,21 @@ const SignInForm = () => {
         </label>
 
         {error && (
-          <p className="rounded-2xl border border-rose-300/50 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">{error}</p>
+          <p className="rounded-2xl border border-[var(--site-brand-accent)]/50 bg-[var(--site-brand-accent)]/10 px-4 py-3 text-sm text-[var(--site-brand-accent-text)]">{error}</p>
         )}
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex w-full items-center justify-center rounded-full bg-teal-300 px-5 py-3 text-sm font-semibold text-gray-900 transition hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex w-full items-center justify-center rounded-full bg-[var(--site-brand-primary)] px-5 py-3 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <p className="text-center text-sm text-white/65">
+      <p className="text-center text-sm text-[var(--site-text-muted)]">
         New here?{" "}
-        <Link to="/sign-up" className="font-semibold text-teal-200 underline-offset-4 transition hover:underline">
+        <Link to="/sign-up" className="font-semibold text-[var(--site-brand-primary-text)] underline-offset-4 transition hover:underline">
           Create account
         </Link>
       </p>
@@ -214,51 +214,51 @@ const SignUpForm = () => {
       <button
         type="button"
         onClick={handleGoogleSignUp}
-        className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+        className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/5 px-5 py-3 text-sm font-semibold text-[var(--site-text)] transition hover:border-[var(--site-border)] hover:bg-[var(--site-surface)]/10"
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <path d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z" fill="#4285F4" />
-          <path d="M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.344 0-4.3282-1.5836-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z" fill="#34A853" />
-          <path d="M3.964 10.71A5.41 5.41 0 0 1 3.6818 9c0-.5891.1009-1.1618.2822-1.71V4.9582H.9574A8.9959 8.9959 0 0 0 0 9c0 1.4514.3477 2.8255.9574 4.0418L3.964 10.71z" fill="#FBBC05" />
-          <path d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.4382 2.0168.9574 4.9582L3.964 7.29C4.6718 5.1632 6.656 3.5795 9 3.5795z" fill="#EA4335" />
+        <svg className="text-[var(--site-brand-primary-text)]" width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z" fill="currentColor" />
+          <path d="M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.344 0-4.3282-1.5836-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z" fill="currentColor" />
+          <path d="M3.964 10.71A5.41 5.41 0 0 1 3.6818 9c0-.5891.1009-1.1618.2822-1.71V4.9582H.9574A8.9959 8.9959 0 0 0 0 9c0 1.4514.3477 2.8255.9574 4.0418L3.964 10.71z" fill="currentColor" />
+          <path d="M9 3.5795c1.3214 0 2.5077 0.4545 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.4382 2.0168.9574 4.9582L3.964 7.29C4.6718 5.1632 6.656 3.5795 9 3.5795z" fill="currentColor" />
         </svg>
         Continue with Google
       </button>
 
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/10" />
-        <span className="text-xs text-white/40">or</span>
-        <div className="h-px flex-1 bg-white/10" />
+        <div className="h-px flex-1 bg-[var(--site-surface)]/10" />
+        <span className="text-xs text-[var(--site-text-muted)]">or</span>
+        <div className="h-px flex-1 bg-[var(--site-surface)]/10" />
       </div>
 
       <form className="space-y-5" onSubmit={handleSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-2">
-            <span className="text-sm text-white/75">First name</span>
+            <span className="text-sm text-[var(--site-text-muted)]">First name</span>
             <Input
               type="text"
               name="firstName"
               value={formData.firstName}
               onChange={handleChange}
-              className="border-white/15 bg-black/30 focus-visible:border-teal-300"
+              className="border-[var(--site-border)] bg-[var(--site-background)]/30 focus-visible:border-[var(--site-brand-primary)]"
               placeholder="Nehal"
             />
           </label>
           <label className="block space-y-2">
-            <span className="text-sm text-white/75">Last name</span>
+            <span className="text-sm text-[var(--site-text-muted)]">Last name</span>
             <Input
               type="text"
               name="lastName"
               value={formData.lastName}
               onChange={handleChange}
-              className="border-white/15 bg-black/30 focus-visible:border-teal-300"
+              className="border-[var(--site-border)] bg-[var(--site-background)]/30 focus-visible:border-[var(--site-brand-primary)]"
               placeholder="Patel"
             />
           </label>
         </div>
 
         <label className="block space-y-2">
-          <span className="text-sm text-white/75">Birthday</span>
+          <span className="text-sm text-[var(--site-text-muted)]">Birthday</span>
           <Input
             ref={birthdayInputRef}
             type="date"
@@ -269,37 +269,37 @@ const SignUpForm = () => {
             onClick={() => birthdayInputRef.current?.showPicker?.()}
             max={maxBirthday}
             required
-            className="border-white/15 bg-black/30 focus-visible:border-teal-300 [color-scheme:dark]"
+            className="border-[var(--site-border)] bg-[var(--site-background)]/30 focus-visible:border-[var(--site-brand-primary)] [color-scheme:dark]"
           />
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm text-white/75">Email</span>
+          <span className="text-sm text-[var(--site-text-muted)]">Email</span>
           <Input
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className="border-white/15 bg-black/30 focus-visible:border-teal-300"
+            className="border-[var(--site-border)] bg-[var(--site-background)]/30 focus-visible:border-[var(--site-brand-primary)]"
             placeholder="you@example.com"
           />
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm text-white/75">Password</span>
+          <span className="text-sm text-[var(--site-text-muted)]">Password</span>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
               name="password"
               value={formData.password}
               onChange={handleChange}
-              className="border-white/15 bg-black/30 pr-10 focus-visible:border-teal-300"
+              className="border-[var(--site-border)] bg-[var(--site-background)]/30 pr-10 focus-visible:border-[var(--site-brand-primary)]"
               placeholder="Minimum 8 characters"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-3 flex items-center text-white/40 hover:text-white/70"
+              className="absolute inset-y-0 right-3 flex items-center text-[var(--site-text-muted)] hover:text-[var(--site-text)]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
@@ -312,20 +312,20 @@ const SignUpForm = () => {
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm text-white/75">Confirm password</span>
+          <span className="text-sm text-[var(--site-text-muted)]">Confirm password</span>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
               name="confirmPassword"
               value={formData.confirmPassword}
               onChange={handleChange}
-              className="border-white/15 bg-black/30 pr-10 focus-visible:border-teal-300"
+              className="border-[var(--site-border)] bg-[var(--site-background)]/30 pr-10 focus-visible:border-[var(--site-brand-primary)]"
               placeholder="Re-enter password"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-3 flex items-center text-white/40 hover:text-white/70"
+              className="absolute inset-y-0 right-3 flex items-center text-[var(--site-text-muted)] hover:text-[var(--site-text)]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
@@ -338,12 +338,12 @@ const SignUpForm = () => {
         </label>
 
         {error && (
-          <p className="rounded-2xl border border-rose-300/50 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
+          <p className="rounded-2xl border border-[var(--site-brand-accent)]/50 bg-[var(--site-brand-accent)]/10 px-4 py-3 text-sm text-[var(--site-brand-accent-text)]">
             {error}
           </p>
         )}
         {successMessage && (
-          <p className="rounded-2xl border border-teal-300/50 bg-teal-300/10 px-4 py-3 text-sm text-teal-100">
+          <p className="rounded-2xl border border-[var(--site-brand-primary)]/50 bg-[var(--site-brand-primary)]/10 px-4 py-3 text-sm text-[var(--site-brand-primary-text)]">
             {successMessage}
           </p>
         )}
@@ -351,17 +351,17 @@ const SignUpForm = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex w-full items-center justify-center rounded-full bg-teal-300 px-5 py-3 text-sm font-semibold text-gray-900 transition hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex w-full items-center justify-center rounded-full bg-[var(--site-brand-primary)] px-5 py-3 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? "Please wait..." : "Create account"}
         </button>
       </form>
 
-      <p className="text-center text-sm text-white/65">
+      <p className="text-center text-sm text-[var(--site-text-muted)]">
         Already have an account?{" "}
         <Link
           to="/sign-in"
-          className="font-semibold text-teal-200 underline-offset-4 transition hover:underline"
+          className="font-semibold text-[var(--site-brand-primary-text)] underline-offset-4 transition hover:underline"
         >
           Sign in
         </Link>
@@ -374,25 +374,25 @@ const SignUpForm = () => {
 const AuthForm = ({ mode = "signin" }) => {
   const isSignUp = mode === "signup";
 
-  const heading = isSignUp ? "Create your HF11 account" : "Welcome back";
+  const heading = isSignUp ? "Create your account" : "Welcome back";
   const subHeading = isSignUp
     ? "Track purchases, save your details, and access your coaching journey faster."
     : "Sign in to continue your checkout and return to your purchased resources.";
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1.1fr,1fr]">
+    <div className="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-[1.1fr,1fr]">
       <section className="space-y-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-teal-200/80">
+        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--site-brand-primary-text)]">
           Account access
         </p>
-        <h1 className="text-4xl font-bold leading-tight text-white sm:text-5xl">
+        <h1 className="text-4xl font-bold leading-tight text-[var(--site-text)] sm:text-5xl">
           {heading}
         </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
+        <p className="max-w-2xl text-base leading-relaxed text-[var(--site-text-muted)] sm:text-lg">
           {subHeading}
         </p>
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-6 text-sm text-white/75">
-          <p className="font-semibold uppercase tracking-[0.3em] text-white/50">
+        <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 p-6 text-sm text-[var(--site-text-muted)]">
+          <p className="font-semibold uppercase tracking-[0.3em] text-[var(--site-text)]">
             Why create an account
           </p>
           <ul className="mt-4 space-y-2">
@@ -403,8 +403,8 @@ const AuthForm = ({ mode = "signin" }) => {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-xl rounded-3xl border border-white/10 bg-white/[0.03] p-6 shadow-2xl backdrop-blur sm:p-8">
-        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.3em] text-white/50">
+      <section className="mx-auto w-full max-w-xl rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.03] p-6 shadow-2xl backdrop-blur sm:p-8">
+        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.3em] text-[var(--site-text)]">
           {isSignUp ? "Create account" : "Sign in"}
         </p>
         {isSignUp ? <SignUpForm /> : <SignInForm />}

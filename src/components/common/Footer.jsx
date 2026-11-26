@@ -31,7 +31,7 @@ const FooterGroup = ({ title, links }) => {
 
   return (
     <div className="min-w-[140px] flex-1">
-      <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-white/40 mb-6">{title}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-[var(--site-text)] mb-6">{title}</p>
       <div className="flex flex-col gap-4">
         {links.map((link) => {
           const isAnchorLink = link.href?.startsWith('#');
@@ -44,7 +44,7 @@ const FooterGroup = ({ title, links }) => {
               onClick={isAnchorLink ? (e) => handleLinkClick(e, link.href) : undefined}
               target={!isAnchorLink && link.href?.startsWith("http") ? "_blank" : undefined}
               rel={!isAnchorLink && link.href?.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="text-sm text-white/60 transition-all duration-300 hover:text-teal-300 hover:translate-x-1 text-left inline-block w-fit"
+              className="text-sm text-[var(--site-text-muted)] transition-all duration-300 hover:text-[var(--site-brand-primary-text)] hover:translate-x-1 text-left inline-block w-fit"
             >
               {link.label}
             </LinkComponent>
@@ -67,31 +67,31 @@ const Footer = () => {
   const socialLinks = getLinks("footer_social");
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/5 bg-[#030406] text-white selection:bg-teal-300/30">
+    <footer className="relative overflow-hidden border-t border-[var(--site-border)] bg-[var(--site-background)] text-[var(--site-text-muted)] selection:bg-[var(--site-brand-primary)]/30">
       {/* Visual Accents */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(45,212,191,0.1),transparent_50%)]" />
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-[var(--site-surface)]" />
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--site-brand-primary)]/5 to-transparent" />
 
       {/* Large Background Watermark */}
       <div
-        className="pointer-events-none absolute bottom-[-4rem] left-1/2 h-[22rem] w-full -translate-x-1/2 overflow-hidden text-center text-[clamp(8rem,25vw,26rem)] font-black uppercase tracking-[-0.05em] text-white/[0.04] select-none leading-none"
+        className="pointer-events-none absolute bottom-[-4rem] left-1/2 h-[22rem] w-full -translate-x-1/2 overflow-hidden text-center text-[clamp(8rem,25vw,26rem)] font-black uppercase tracking-[-0.05em] text-[var(--site-text-muted)] select-none leading-none"
         style={{ maskImage: 'linear-gradient(to bottom, transparent, black 60%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 60%)' }}
       >
         {siteSettings.brand.navTitle || "NEHAL"}
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-6 pb-12 pt-20">
+      <div className="relative mx-auto max-w-5xl px-6 pb-12 pt-20">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 mb-20">
           {/* Brand Info */}
           <div className="lg:col-span-4 space-y-8">
             <div className="space-y-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.5em] text-teal-400/60">
+              <p className="text-[10px] font-bold uppercase tracking-[0.5em] text-[var(--site-brand-primary-text)]">
                 {siteSettings.footer.introEyebrow}
               </p>
-              <h2 className="text-4xl font-bold leading-tight text-white tracking-tight">
+              <h2 className="text-4xl font-bold leading-tight text-[var(--site-text)] tracking-tight">
                 {siteSettings.footer.introHeading}
               </h2>
-              <p className="max-w-xs text-base leading-relaxed text-white/40 font-medium">
+              <p className="max-w-xs text-base leading-relaxed text-[var(--site-text-muted)] font-medium">
                 {siteSettings.brand.footerTagline}
               </p>
             </div>
@@ -107,7 +107,7 @@ const Footer = () => {
                     target={link.href?.startsWith("http") ? "_blank" : undefined}
                     rel={link.href?.startsWith("http") ? "noopener noreferrer" : undefined}
                     aria-label={link.label}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-white/40 transition-all duration-300 hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-300 hover:-translate-y-1"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.03] text-[var(--site-text-muted)] transition-all duration-300 hover:border-[var(--site-brand-primary)]/40 hover:bg-[var(--site-brand-primary)]/10 hover:text-[var(--site-brand-primary-text)] hover:-translate-y-1"
                   >
                     <Icon className="h-5 w-5" />
                   </a>
@@ -126,18 +126,18 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="relative flex flex-col gap-6 border-t border-white/5 pt-10 text-[13px] font-medium text-white/30 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex flex-col gap-6 border-t border-[var(--site-border)] pt-10 text-[13px] font-medium text-[var(--site-text-muted)] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
-            <span className="text-white/20 whitespace-nowrap">© {new Date().getFullYear()} {siteSettings.brand.fullTitle}</span>
-            <Link to={siteSettings.footer.termsHref} className="transition-colors hover:text-teal-300">
+            <span className="text-[var(--site-text-muted)] whitespace-nowrap">© {new Date().getFullYear()} {siteSettings.brand.fullTitle}</span>
+            <Link to={siteSettings.footer.termsHref} className="transition-colors hover:text-[var(--site-brand-primary-text)]">
               {siteSettings.footer.termsLabel}
             </Link>
-            <Link to={siteSettings.footer.privacyHref} className="transition-colors hover:text-teal-300">
+            <Link to={siteSettings.footer.privacyHref} className="transition-colors hover:text-[var(--site-brand-primary-text)]">
               {siteSettings.footer.privacyLabel}
             </Link>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/5 bg-white/[0.02] px-4 py-2 text-white/40 transition-all hover:bg-white/[0.05] hover:border-white/10">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] px-4 py-2 text-[var(--site-text-muted)] transition-all hover:bg-[var(--site-surface)]/[0.05] hover:border-[var(--site-border)]">
             <div className="relative flex h-2 w-2">
               <style>{`
                 @keyframes smooth-pulse {
@@ -146,10 +146,10 @@ const Footer = () => {
                 }
               `}</style>
               <span
-                className="absolute inline-flex h-full w-full rounded-full bg-teal-400"
+                className="absolute inline-flex h-full w-full rounded-full bg-[var(--site-brand-primary)]"
                 style={{ animation: 'smooth-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' }}
               />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.5)]" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--site-brand-primary)] shadow-lg" />
             </div>
             <span className="tracking-wide">{siteSettings.footer.statusLabel}</span>
           </div>

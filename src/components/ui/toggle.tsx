@@ -7,14 +7,14 @@ import { Toggle as TogglePrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const toggleVariants = cva(
-  "group/toggle inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-xl text-sm font-medium tracking-[-0.01em] transition-[background-color,color,box-shadow,border-color,transform] outline-none focus-visible:ring-[3px] focus-visible:ring-white/15 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-xl text-sm font-medium tracking-[-0.01em] transition-[background-color,color,box-shadow,border-color,transform] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--site-brand-primary)]/15 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "border border-transparent bg-transparent text-white/72 hover:bg-white/[0.06] hover:text-white data-[state=on]:border-white/12 data-[state=on]:bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.10))] data-[state=on]:text-white data-[state=on]:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_10px_24px_rgba(0,0,0,0.18)]",
+          "border border-transparent bg-transparent text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/[0.06] hover:text-[var(--site-text)] data-[state=on]:border-[var(--site-border)] data-[state=on]:bg-[var(--site-surface)] data-[state=on]:text-[var(--site-text)] data-[state=on]:shadow-lg",
         outline:
-          "border border-white/8 bg-transparent text-white/72 shadow-none hover:border-white/10 hover:bg-white/[0.06] hover:text-white data-[state=on]:border-white/12 data-[state=on]:bg-[linear-gradient(180deg,rgba(255,255,255,0.18),rgba(255,255,255,0.10))] data-[state=on]:text-white data-[state=on]:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_10px_24px_rgba(0,0,0,0.18)]",
+          "border border-[var(--site-border)] bg-transparent text-[var(--site-text-muted)] shadow-none hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-surface)]/[0.06] hover:text-[var(--site-text)] data-[state=on]:border-[var(--site-border)] data-[state=on]:bg-[var(--site-surface)] data-[state=on]:text-[var(--site-text)] data-[state=on]:shadow-lg",
       },
       size: {
         default: "h-10 min-w-10 px-4",

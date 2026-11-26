@@ -9,7 +9,7 @@ export function Header() {
   // no global state used for nav
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
+    <header className="sticky top-0 z-50 bg-[var(--site-surface)] border-b border-[var(--site-border)]">
       <nav className="container-custom flex items-center justify-between h-16">
         {/* Logo */}
         <Link to="/" className="text-2xl font-bold text-gradient">
@@ -20,13 +20,13 @@ export function Header() {
         <div className="hidden md:flex items-center gap-8">
           <Link
             to="/#programs"
-            className="hover:text-purple-600 transition-colors text-gray-700"
+            className="hover:text-[var(--site-brand-secondary-text)] transition-colors text-[var(--site-text)]"
           >
             Offerings
           </Link>
           <a
             href="mailto:highfrequencies11@gmail.com"
-            className="hover:text-purple-600 transition-colors text-gray-700"
+            className="hover:text-[var(--site-brand-secondary-text)] transition-colors text-[var(--site-text)]"
           >
             Contact
           </a>
@@ -36,7 +36,7 @@ export function Header() {
         <div className="flex items-center gap-4">
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 hover:bg-gray-100 rounded-lg"
+            className="md:hidden p-2 hover:bg-[var(--site-surface)] rounded-lg"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? (
@@ -50,18 +50,18 @@ export function Header() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-gray-50">
+        <div className="md:hidden border-t border-[var(--site-border)] bg-[var(--site-surface)]">
           <div className="container-custom py-4 flex flex-col gap-4">
             <Link
               to="/"
-              className="text-gray-700 hover:text-purple-600"
+              className="text-[var(--site-text)] hover:text-[var(--site-brand-secondary-text)]"
               onClick={() => setMenuOpen(false)}
             >
               Home
             </Link>
             <Link
               to="/#programs"
-              className="text-gray-700 hover:text-purple-600"
+              className="text-[var(--site-text)] hover:text-[var(--site-brand-secondary-text)]"
               onClick={() => setMenuOpen(false)}
             >
               Offerings

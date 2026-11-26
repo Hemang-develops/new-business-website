@@ -15,7 +15,7 @@ interface MapProps {
 
 export default function WorldMap({
   dots = [],
-  lineColor = "#0ea5e9",
+  lineColor = "var(--site-brand-primary)",
   theme = "auto",
 }: MapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -44,7 +44,9 @@ export default function WorldMap({
 
   const svgMap = map.getSVG({
     radius: 0.22,
-    color: effectiveDark ? "#93c5fd55" : "#2563eb2e",
+    color: getComputedStyle(document.documentElement).getPropertyValue(
+      effectiveDark ? "--site-brand-primary-light" : "--site-brand-primary",
+    ).trim(),
     shape: "circle",
     backgroundColor: "transparent",
   });
@@ -68,7 +70,7 @@ export default function WorldMap({
     <div className="relative w-full aspect-[2/1] overflow-hidden rounded-[1.25rem] bg-transparent font-sans">
       <img
         src={`data:image/svg+xml;utf8,${encodeURIComponent(svgMap)}`}
-        className="pointer-events-none h-full w-full select-none opacity-90 [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)]"
+        className="pointer-events-none h-full w-full select-none opacity-100"
         alt="world map"
         height="495"
         width="1056"

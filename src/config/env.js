@@ -24,8 +24,8 @@ export const bootstrapEnvironment = () => {
       }
     }
   } else {
-    console.log("%c🚀 Running in Development Mode", "color: #2dd4bf; font-size: 1.25rem; font-weight: bold;");
+    console.log("Running in Development Mode");
   }
 
-  console.log(`%cStorefront environment: ${STOREFRONT_ENV}`, "color: #60a5fa; font-size: 1rem;");
+  console.log(`Storefront environment: ${STOREFRONT_ENV}`);
 };

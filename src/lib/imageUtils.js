@@ -53,16 +53,17 @@ export function generateInitials(name = "", email = "") {
   return initials.slice(0, 2);
 }
 
-export async function createInitialsAvatarBlob({ initials = "U", size = 512, backgroundColor = "#0f172a", textColor = "#ffffff", font = "bold 220px Inter, sans-serif" } = {}) {
+export async function createInitialsAvatarBlob({ initials = "U", size = 512, backgroundColor, textColor, font = "bold 220px Inter, sans-serif" } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = backgroundColor;
+  const theme = getComputedStyle(document.documentElement);
+  ctx.fillStyle = backgroundColor || theme.getPropertyValue("--site-brand-primary").trim();
   ctx.fillRect(0, 0, size, size);
 
-  ctx.fillStyle = textColor;
+  ctx.fillStyle = textColor || theme.getPropertyValue("--site-on-primary").trim();
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

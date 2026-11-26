@@ -157,6 +157,7 @@ export function useLinkHandler(props: LinkHandlerProps) {
 
   const removeLink = useCallback(() => {
     if (!editor) return
+    if (!window.confirm("Remove the link from the selected text?")) return
     editor
       .chain()
       .focus()

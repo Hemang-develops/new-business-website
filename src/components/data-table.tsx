@@ -98,9 +98,9 @@ export function DragHandle({ id }: { id: number }) {
       {...listeners}
       variant="ghost"
       size="icon"
-      className="size-7 text-white/35 hover:bg-transparent hover:text-white/70"
+      className="size-7 text-[var(--site-text-muted)] hover:bg-transparent hover:text-[var(--site-text)]"
     >
-      <GripVerticalIcon className="size-3 text-white/35" />
+      <GripVerticalIcon className="size-3 text-[var(--site-text-muted)]" />
       <span className="sr-only">Drag to reorder</span>
     </Button>
   )
@@ -116,7 +116,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     accessorKey: "name",
     header: "Name",
     cell: ({ row }) => (
-      <span className="font-medium text-white">{row.original.name}</span>
+      <span className="font-medium text-[var(--site-text-muted)]">{row.original.name}</span>
     ),
     enableHiding: false,
   },
@@ -125,7 +125,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     header: "Offering",
     cell: ({ row }) => (
       <div className="w-32">
-        <Badge variant="outline" className="border-white/10 bg-white/[0.03] px-1.5 text-white/70">
+        <Badge variant="outline" className="border-[var(--site-border)] bg-[var(--site-surface)]/[0.03] px-1.5 text-[var(--site-text-muted)]">
           {row.original.offering}
         </Badge>
       </div>
@@ -135,14 +135,14 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     accessorKey: "purchaseDate",
     header: "Purchase Date",
     cell: ({ row }) => (
-      <span className="text-white/80">{row.original.purchaseDate}</span>
+      <span className="text-[var(--site-text-muted)]">{row.original.purchaseDate}</span>
     ),
   },
   {
     accessorKey: "country",
     header: "Country",
     cell: ({ row }) => (
-      <span className="text-white/80">{row.original.country}</span>
+      <span className="text-[var(--site-text-muted)]">{row.original.country}</span>
     ),
   },
   {
@@ -151,7 +151,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     cell: ({ row }) => (
       <Badge
         variant="outline"
-        className="border-emerald-400/20 bg-emerald-400/10 px-1.5 text-emerald-200"
+        className="border-[var(--site-brand-primary)]/20 bg-[var(--site-brand-primary)]/10 px-1.5 text-[var(--site-brand-primary-text)]"
       >
         {row.original.purchaseCount}
       </Badge>
@@ -161,7 +161,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     accessorKey: "amount",
     header: () => <div className="w-full text-right">Amount (₹)</div>,
     cell: ({ row }) => (
-      <div className="w-full text-right font-medium text-white/80">
+      <div className="w-full text-right font-medium text-[var(--site-text-muted)]">
         {row.original.currency} {row.original.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
       </div>
     ),
@@ -179,7 +179,7 @@ function DraggableRow({ row, onRowClick }: { row: Row<z.infer<typeof schema>>, o
       data-dragging={isDragging}
       ref={setNodeRef}
       onClick={() => onRowClick(row.original)}
-      className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 cursor-pointer hover:bg-white/5"
+      className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 cursor-pointer hover:bg-[var(--site-surface)]/5"
       style={{
         transform: CSS.Transform.toString(transform),
         transition: transition,
@@ -277,13 +277,13 @@ export function DataTable({
           </Label>
           <Select defaultValue="outline">
             <SelectTrigger
-              className="flex w-fit border-white/10 bg-[#0f172a] text-white @4xl/main:hidden"
+              className="flex w-fit border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] @4xl/main:hidden"
               size="sm"
               id="view-selector"
             >
               <SelectValue placeholder="Select a view" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#0f172a] text-white">
+            <SelectContent className="border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]">
               <SelectGroup>
                 <SelectItem value="outline">Outline</SelectItem>
                 <SelectItem value="past-performance">Past Performance</SelectItem>
@@ -292,26 +292,26 @@ export function DataTable({
               </SelectGroup>
             </SelectContent>
           </Select>
-          <TabsList className="hidden rounded-2xl border border-white/10 bg-[#17181b] p-1.5 **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-white/20 **:data-[slot=badge]:px-1 @4xl/main:flex">
-            <TabsTrigger className="text-white/60 data-[state=active]:bg-white/14 data-[state=active]:text-white" value="outline">Subscribers</TabsTrigger>
-            <TabsTrigger className="text-white/60 data-[state=active]:bg-white/14 data-[state=active]:text-white" value="past-performance">
-              Pending Renewals <Badge variant="secondary" className="bg-white/20 text-white">3</Badge>
+          <TabsList className="hidden rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-1.5 **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-[var(--site-surface)]/20 **:data-[slot=badge]:px-1 @4xl/main:flex">
+            <TabsTrigger className="text-[var(--site-text-muted)] data-[state=active]:bg-[var(--site-surface)]/14 data-[state=active]:text-[var(--site-text-muted)]" value="outline">Subscribers</TabsTrigger>
+            <TabsTrigger className="text-[var(--site-text-muted)] data-[state=active]:bg-[var(--site-surface)]/14 data-[state=active]:text-[var(--site-text-muted)]" value="past-performance">
+              Pending Renewals <Badge variant="secondary" className="bg-[var(--site-surface)]/20 text-[var(--site-text-muted)]">3</Badge>
             </TabsTrigger>
-            <TabsTrigger className="text-white/60 data-[state=active]:bg-white/14 data-[state=active]:text-white" value="key-personnel">
-              Active Coaches <Badge variant="secondary" className="bg-white/20 text-white">2</Badge>
+            <TabsTrigger className="text-[var(--site-text-muted)] data-[state=active]:bg-[var(--site-surface)]/14 data-[state=active]:text-[var(--site-text-muted)]" value="key-personnel">
+              Active Coaches <Badge variant="secondary" className="bg-[var(--site-surface)]/20 text-[var(--site-text-muted)]">2</Badge>
             </TabsTrigger>
-            <TabsTrigger className="text-white/60 data-[state=active]:bg-white/14 data-[state=active]:text-white" value="focus-documents">Course Resources</TabsTrigger>
+            <TabsTrigger className="text-[var(--site-text-muted)] data-[state=active]:bg-[var(--site-surface)]/14 data-[state=active]:text-[var(--site-text-muted)]" value="focus-documents">Course Resources</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="border-white/12 bg-[#0e0f12] text-white hover:bg-white/5 hover:text-white">
+                <Button variant="outline" size="sm" className="border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5 hover:text-[var(--site-text)]">
                   <Columns3Icon data-icon="inline-start" />
                   Columns
                   <ChevronDownIcon data-icon="inline-end" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-32 border-white/10 bg-[#0f172a] text-white">
+              <DropdownMenuContent align="end" className="w-32 border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]">
                 {table
                   .getAllColumns()
                   .filter(
@@ -335,7 +335,7 @@ export function DataTable({
                   })}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="outline" size="sm" className="border-white/12 bg-[#0e0f12] text-white hover:bg-white/5 hover:text-white">
+            <Button variant="outline" size="sm" className="border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5 hover:text-[var(--site-text)]">
               <PlusIcon
               />
               <span className="hidden lg:inline">Add User</span>
@@ -346,7 +346,7 @@ export function DataTable({
           value="outline"
           className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
         >
-          <div className="overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#17181b] shadow-[0_18px_55px_rgba(0,0,0,0.32)]">
+          <div className="overflow-hidden rounded-[1.6rem] border border-[var(--site-border)] bg-[var(--site-surface)] shadow-lg">
             <DndContext
               collisionDetection={closestCenter}
               modifiers={[restrictToVerticalAxis]}
@@ -355,12 +355,12 @@ export function DataTable({
               id={sortableId}
             >
               <Table>
-                <TableHeader className="sticky top-0 z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01))]">
+                <TableHeader className="sticky top-0 z-10 bg-[var(--site-surface)]">
                   {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow key={headerGroup.id}>
                       {headerGroup.headers.map((header) => {
                         return (
-                          <TableHead key={header.id} colSpan={header.colSpan} className="text-white">
+                          <TableHead key={header.id} colSpan={header.colSpan} className="text-[var(--site-text-muted)]">
                             {header.isPlaceholder
                               ? null
                               : flexRender(
@@ -387,7 +387,7 @@ export function DataTable({
                     <TableRow>
                       <TableCell
                         colSpan={columns.length}
-                        className="h-24 text-center text-white/60"
+                        className="h-24 text-center text-[var(--site-text-muted)]"
                       >
                         No results.
                       </TableCell>
@@ -397,14 +397,14 @@ export function DataTable({
               </Table>
             </DndContext>
           </div>
-          <div className="flex items-center justify-between px-4 text-white/70">
-            <div className="hidden flex-1 text-sm text-white/45 lg:flex">
+          <div className="flex items-center justify-between px-4 text-[var(--site-text-muted)]">
+            <div className="hidden flex-1 text-sm text-[var(--site-text-muted)] lg:flex">
               {table.getFilteredSelectedRowModel().rows.length} of{" "}
               {table.getFilteredRowModel().rows.length} row(s) selected.
             </div>
             <div className="flex w-full items-center gap-8 lg:w-fit">
               <div className="hidden items-center gap-2 lg:flex">
-                <Label htmlFor="rows-per-page" className="text-sm font-medium text-white/70">
+                <Label htmlFor="rows-per-page" className="text-sm font-medium text-[var(--site-text-muted)]">
                   Rows per page
                 </Label>
                 <Select
@@ -413,12 +413,12 @@ export function DataTable({
                     table.setPageSize(Number(value))
                   }}
                 >
-                  <SelectTrigger size="sm" className="w-20 border-white/10 bg-[#0f172a] text-white" id="rows-per-page">
+                  <SelectTrigger size="sm" className="w-20 border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]" id="rows-per-page">
                     <SelectValue
                       placeholder={table.getState().pagination.pageSize}
                     />
                   </SelectTrigger>
-                  <SelectContent side="top" className="border-white/10 bg-[#0f172a] text-white">
+                  <SelectContent side="top" className="border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]">
                     <SelectGroup>
                       {[10, 20, 30, 40, 50].map((pageSize) => (
                         <SelectItem key={pageSize} value={`${pageSize}`}>
@@ -429,14 +429,14 @@ export function DataTable({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex w-fit items-center justify-center text-sm font-medium text-white/70">
+              <div className="flex w-fit items-center justify-center text-sm font-medium text-[var(--site-text-muted)]">
                 Page {table.getState().pagination.pageIndex + 1} of{" "}
                 {table.getPageCount()}
               </div>
               <div className="ml-auto flex items-center gap-2 lg:ml-0">
                 <Button
                   variant="outline"
-                  className="hidden h-8 w-8 border-white/10 bg-[#0e0f12] p-0 text-white hover:bg-white/5 lg:flex"
+                  className="hidden h-8 w-8 border-[var(--site-border)] bg-[var(--site-surface)] p-0 text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5 lg:flex"
                   onClick={() => table.setPageIndex(0)}
                   disabled={!table.getCanPreviousPage()}
                 >
@@ -446,7 +446,7 @@ export function DataTable({
                 </Button>
                 <Button
                   variant="outline"
-                  className="size-8 border-white/10 bg-[#0e0f12] text-white hover:bg-white/5"
+                  className="size-8 border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5"
                   size="icon"
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
@@ -457,7 +457,7 @@ export function DataTable({
                 </Button>
                 <Button
                   variant="outline"
-                  className="size-8 border-white/10 bg-[#0e0f12] text-white hover:bg-white/5"
+                  className="size-8 border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5"
                   size="icon"
                   onClick={() => table.nextPage()}
                   disabled={!table.getCanNextPage()}
@@ -468,7 +468,7 @@ export function DataTable({
                 </Button>
                 <Button
                   variant="outline"
-                  className="hidden size-8 border-white/10 bg-[#0e0f12] text-white hover:bg-white/5 lg:flex"
+                  className="hidden size-8 border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5 lg:flex"
                   size="icon"
                   onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                   disabled={!table.getCanNextPage()}
@@ -485,16 +485,16 @@ export function DataTable({
           value="past-performance"
           className="flex flex-col px-4 lg:px-6"
         >
-          <div className="aspect-video w-full flex-1 rounded-lg border border-dashed border-white/10 bg-white/[0.02]"></div>
+          <div className="aspect-video w-full flex-1 rounded-lg border border-dashed border-[var(--site-border)] bg-[var(--site-surface)]/[0.02]"></div>
         </TabsContent>
         <TabsContent value="key-personnel" className="flex flex-col px-4 lg:px-6">
-          <div className="aspect-video w-full flex-1 rounded-lg border border-dashed border-white/10 bg-white/[0.02]"></div>
+          <div className="aspect-video w-full flex-1 rounded-lg border border-dashed border-[var(--site-border)] bg-[var(--site-surface)]/[0.02]"></div>
         </TabsContent>
         <TabsContent
           value="focus-documents"
           className="flex flex-col px-4 lg:px-6"
         >
-          <div className="aspect-video w-full flex-1 rounded-lg border border-dashed border-white/10 bg-white/[0.02]"></div>
+          <div className="aspect-video w-full flex-1 rounded-lg border border-dashed border-[var(--site-border)] bg-[var(--site-surface)]/[0.02]"></div>
         </TabsContent>
       </Tabs>
       <Drawer
@@ -504,21 +504,21 @@ export function DataTable({
         }}
         direction={isMobile ? "bottom" : "right"}
       >
-        <DrawerContent className="border-white/10 bg-[#0f172a] text-white">
+        <DrawerContent className="border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]">
           {selectedItem && (
             <>
               <DrawerHeader className="gap-1">
-                <DrawerTitle className="text-white">{selectedItem.name}</DrawerTitle>
-                <DrawerDescription className="text-white/60">
+                <DrawerTitle className="text-[var(--site-text-muted)]">{selectedItem.name}</DrawerTitle>
+                <DrawerDescription className="text-[var(--site-text-muted)]">
                   Payment and fulfillment details for {selectedItem.name}
                 </DrawerDescription>
               </DrawerHeader>
               <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-xs">
-                  <div><span className="text-white/45">Payment status</span><p className="mt-1 capitalize text-white">{selectedItem.paymentStatus}</p></div>
-                  <div><span className="text-white/45">Fulfillment status</span><p className="mt-1 capitalize text-white">{selectedItem.deliveryStatus}</p></div>
-                  <div><span className="text-white/45">Provider</span><p className="mt-1 capitalize text-white">{selectedItem.paymentProvider}</p></div>
-                  <div><span className="text-white/45">Country</span><p className="mt-1 text-white">{selectedItem.country}</p></div>
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-4 text-xs">
+                  <div><span className="text-[var(--site-text-muted)]">Payment status</span><p className="mt-1 capitalize text-[var(--site-text-muted)]">{selectedItem.paymentStatus}</p></div>
+                  <div><span className="text-[var(--site-text-muted)]">Fulfillment status</span><p className="mt-1 capitalize text-[var(--site-text-muted)]">{selectedItem.deliveryStatus}</p></div>
+                  <div><span className="text-[var(--site-text-muted)]">Provider</span><p className="mt-1 capitalize text-[var(--site-text-muted)]">{selectedItem.paymentProvider}</p></div>
+                  <div><span className="text-[var(--site-text-muted)]">Country</span><p className="mt-1 text-[var(--site-text-muted)]">{selectedItem.country}</p></div>
                 </div>
                 {!isMobile && (
                   <>
@@ -568,7 +568,7 @@ export function DataTable({
                         Trending up by 5.2% this month{" "}
                         <TrendingUpIcon className="size-4" />
                       </div>
-                      <div className="text-white/55">
+                      <div className="text-[var(--site-text-muted)]">
                         Showing overall engagement metrics over the last 6 months for {selectedItem.name}.
                       </div>
                     </div>
@@ -577,39 +577,39 @@ export function DataTable({
                 )}
                 <form className="flex flex-col gap-4">
                   <div className="flex flex-col gap-3">
-                    <Label htmlFor="name" className="text-white/70">Name</Label>
-                    <Input id="name" defaultValue={selectedItem.name} className="border-white/10 bg-black/30 text-white" />
+                    <Label htmlFor="name" className="text-[var(--site-text-muted)]">Name</Label>
+                    <Input id="name" defaultValue={selectedItem.name} className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col gap-3">
-                      <Label htmlFor="offering" className="text-white/70">Offering</Label>
-                      <Input id="offering" defaultValue={selectedItem.offering} className="border-white/10 bg-black/30 text-white" />
+                      <Label htmlFor="offering" className="text-[var(--site-text-muted)]">Offering</Label>
+                      <Input id="offering" defaultValue={selectedItem.offering} className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]" />
                     </div>
                     <div className="flex flex-col gap-3">
-                      <Label htmlFor="purchaseDate" className="text-white/70">Purchase Date</Label>
-                      <Input id="purchaseDate" defaultValue={selectedItem.purchaseDate} className="border-white/10 bg-black/30 text-white" />
+                      <Label htmlFor="purchaseDate" className="text-[var(--site-text-muted)]">Purchase Date</Label>
+                      <Input id="purchaseDate" defaultValue={selectedItem.purchaseDate} className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col gap-3">
-                      <Label htmlFor="amount" className="text-white/70">Amount (₹)</Label>
-                      <Input id="amount" defaultValue={selectedItem.amount} type="number" className="border-white/10 bg-black/30 text-white" />
+                      <Label htmlFor="amount" className="text-[var(--site-text-muted)]">Amount (₹)</Label>
+                      <Input id="amount" defaultValue={selectedItem.amount} type="number" className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]" />
                     </div>
                     <div className="flex flex-col gap-3">
-                      <Label htmlFor="country" className="text-white/70">Country</Label>
-                      <Input id="country" defaultValue={selectedItem.country} className="border-white/10 bg-black/30 text-white" />
+                      <Label htmlFor="country" className="text-[var(--site-text-muted)]">Country</Label>
+                      <Input id="country" defaultValue={selectedItem.country} className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]" />
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
-                    <Label htmlFor="purchaseCount" className="text-white/70">Purchase Count</Label>
-                    <Input id="purchaseCount" defaultValue={selectedItem.purchaseCount} type="number" className="border-white/10 bg-black/30 text-white" />
+                    <Label htmlFor="purchaseCount" className="text-[var(--site-text-muted)]">Purchase Count</Label>
+                    <Input id="purchaseCount" defaultValue={selectedItem.purchaseCount} type="number" className="border-[var(--site-border)] bg-[var(--site-background)]/30 text-[var(--site-text-muted)]" />
                   </div>
                 </form>
               </div>
               <DrawerFooter>
-                <Button className="bg-blue-500 text-slate-950 hover:bg-blue-400" onClick={() => setSelectedItem(null)}>Submit</Button>
+                <Button className="bg-[var(--site-brand-primary)] text-[var(--site-on-primary)] hover:bg-[var(--site-brand-primary)]" onClick={() => setSelectedItem(null)}>Submit</Button>
                 <DrawerClose asChild>
-                  <Button variant="outline" className="border-white/10 bg-black/20 text-white hover:bg-white/5">Done</Button>
+                  <Button variant="outline" className="border-[var(--site-border)] bg-[var(--site-background)]/20 text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5">Done</Button>
                 </DrawerClose>
               </DrawerFooter>
             </>

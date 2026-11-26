@@ -11,12 +11,12 @@ module.exports = withMT({
       colors: {
         gray: colors.slate,
         brand: {
-          primary: '#06b6d4',        // teal-400
-          'primary-light': '#67e8f9',// teal-300
-          secondary: '#8b5cf6',      // purple-600
-          accent: '#ec4899',         // pink-500
-          dark: '#0f172a',           // gray-900
-          light: '#f9fafb',          // gray-50
+          primary: '#c9975c',
+          'primary-light': '#754630',
+          secondary: '#756276',
+          accent: '#9a623d',
+          dark: '#f2e8d8',
+          light: '#fffaf3',
         },
       },
     },

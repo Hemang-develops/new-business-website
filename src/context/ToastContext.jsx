@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 
 const ToastContext = createContext(null);
@@ -6,21 +6,39 @@ const ToastContext = createContext(null);
 const toastStyles = {
   success: {
     icon: CheckCircle2,
-    className: "border-teal-300/40 bg-teal-300/15 text-teal-50",
+    className: "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text)]",
   },
   error: {
     icon: TriangleAlert,
-    className: "border-rose-300/40 bg-rose-400/15 text-rose-50",
+    className: "border-[var(--site-brand-accent)]/25 bg-[var(--site-surface)] text-[var(--site-brand-accent-text)]",
   },
   info: {
     icon: Info,
-    className: "border-white/15 bg-white/10 text-white",
+    className: "border-[var(--site-border)] bg-[var(--site-background)] text-[var(--site-text)]",
   },
 };
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   const timeoutMapRef = useRef(new Map());
+  const toastLayerRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const toastLayer = toastLayerRef.current;
+    if (!toastLayer) return;
+
+    if (!toastLayer.showPopover) {
+      toastLayer.removeAttribute("popover");
+      return;
+    }
+
+    try {
+      if (toasts.length && !toastLayer.matches(":popover-open")) toastLayer.showPopover();
+      if (!toasts.length && toastLayer.matches(":popover-open")) toastLayer.hidePopover();
+    } catch {
+      toastLayer.removeAttribute("popover");
+    }
+  }, [toasts.length]);
 
   const removeToast = useCallback((id) => {
     const timeoutId = timeoutMapRef.current.get(id);
@@ -56,14 +74,18 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-4 z-[100] flex w-full max-w-sm flex-col gap-3 sm:right-6 sm:top-6">
+      <div
+        ref={toastLayerRef}
+        popover="manual"
+        className="pointer-events-none fixed left-auto right-4 top-4 z-[2147483647] m-0 flex w-full max-w-sm flex-col gap-3 overflow-visible border-0 bg-transparent p-0 text-inherit outline-none sm:right-6 sm:top-6"
+      >
         {toasts.map((toast) => {
           const config = toastStyles[toast.type] || toastStyles.info;
           const Icon = config.icon;
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto rounded-2xl border p-4 shadow-2xl backdrop-blur ${config.className}`}
+              className={`pointer-events-auto rounded-2xl border p-4 shadow-lg ${config.className}`}
               role="status"
               aria-live="polite"
             >
@@ -76,7 +98,7 @@ export const ToastProvider = ({ children }) => {
                 <button
                   type="button"
                   onClick={() => removeToast(toast.id)}
-                  className="rounded-full p-1 opacity-70 transition hover:bg-white/10 hover:opacity-100"
+                  className="rounded-full p-1 text-[var(--site-text-muted)] transition hover:bg-[var(--site-brand-primary)]/15 hover:text-[var(--site-text)]"
                   aria-label="Dismiss notification"
                 >
                   <X className="h-4 w-4" />

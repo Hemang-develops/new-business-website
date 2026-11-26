@@ -49,36 +49,36 @@ const AnalyticsTab = ({ offeringAnalytics = [], userLearningPaths = [] }) => {
   const pageAtRiskUsers = atRiskUsers.slice(currentAtRiskLearnerPageIndex * pageSize, (currentAtRiskLearnerPageIndex + 1) * pageSize);
 
   return (
-    <section className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-5">
+    <section className="space-y-6 rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 p-5">
       <div>
-        <h2 className="text-lg font-semibold text-white">Analytics</h2>
-        <p className="mt-1 text-xs text-white/60">
+        <h2 className="text-lg font-semibold text-[var(--site-text)]">Analytics</h2>
+        <p className="mt-1 text-xs text-[var(--site-text-muted)]">
           Live offering and learner signals from the storefront analytics read models.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-3xl border border-white/10 bg-black/40 p-4">
-          <p className="text-xs uppercase tracking-[0.3em] text-white/50">Offerings tracked</p>
-          <p className="mt-3 text-3xl font-semibold text-white">{offeringAnalytics.length}</p>
+        <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)]/40 p-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-[var(--site-text-muted)]">Offerings tracked</p>
+          <p className="mt-3 text-3xl font-semibold text-[var(--site-text)]">{offeringAnalytics.length}</p>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-black/40 p-4">
-          <p className="text-xs uppercase tracking-[0.3em] text-white/50">Active learners</p>
-          <p className="mt-3 text-3xl font-semibold text-white">{activeUsers.length}</p>
+        <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)]/40 p-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-[var(--site-text-muted)]">Active learners</p>
+          <p className="mt-3 text-3xl font-semibold text-[var(--site-text)]">{activeUsers.length}</p>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-black/40 p-4">
-          <p className="text-xs uppercase tracking-[0.3em] text-white/50">At-risk learners</p>
-          <p className="mt-3 text-3xl font-semibold text-white">{atRiskUsers.length}</p>
+        <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)]/40 p-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-[var(--site-text-muted)]">At-risk learners</p>
+          <p className="mt-3 text-3xl font-semibold text-[var(--site-text)]">{atRiskUsers.length}</p>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-white/10 bg-black/40 p-4">
-        <h3 className="text-sm font-semibold text-white">Top offerings by sales</h3>
+      <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)]/40 p-4">
+        <h3 className="text-sm font-semibold text-[var(--site-text)]">Top offerings by sales</h3>
         {topOfferings.length ? (
           <>
             <div className="mt-4 overflow-x-auto">
-              <table className="min-w-full text-left text-sm text-white/80">
-              <thead className="border-b border-white/10 text-white/70">
+              <table className="min-w-full text-left text-sm text-[var(--site-text-muted)]">
+              <thead className="border-b border-[var(--site-border)] text-[var(--site-text-muted)]">
                 <tr>
                   <th className="py-3 pr-6">Offering</th>
                   <th className="py-3 pr-6">Sales</th>
@@ -89,8 +89,8 @@ const AnalyticsTab = ({ offeringAnalytics = [], userLearningPaths = [] }) => {
               </thead>
               <tbody className="divide-y divide-white/10">
                 {pageOfferings.map((offering) => (
-                  <tr key={offering.offering_id} className="hover:bg-white/5">
-                    <td className="py-3 pr-6 font-medium text-white">{offering.title || offering.offering_id}</td>
+                  <tr key={offering.offering_id} className="hover:bg-[var(--site-surface)]/5">
+                    <td className="py-3 pr-6 font-medium text-[var(--site-text-muted)]">{offering.title || offering.offering_id}</td>
                     <td className="py-3 pr-6">{offering.total_sales ?? 0}</td>
                     <td className="py-3 pr-6">{formatCurrency(offering.total_revenue)}</td>
                     <td className="py-3 pr-6">{formatPercent(offering.conversion_rate)}</td>
@@ -108,18 +108,18 @@ const AnalyticsTab = ({ offeringAnalytics = [], userLearningPaths = [] }) => {
             />
           </>
         ) : (
-          <p className="mt-4 text-sm text-white/60">No offering analytics available yet.</p>
+          <p className="mt-4 text-sm text-[var(--site-text-muted)]">No offering analytics available yet.</p>
         )}
       </div>
 
-      <div className="rounded-3xl border border-white/10 bg-black/40 p-4">
-        <h3 className="text-sm font-semibold text-white">Learner engagement</h3>
+      <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)]/40 p-4">
+        <h3 className="text-sm font-semibold text-[var(--site-text)]">Learner engagement</h3>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-white/50">Active learners</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[var(--site-text-muted)]">Active learners</p>
             <div className="mt-3 overflow-x-auto">
-              <table className="min-w-full text-left text-sm text-white/80">
-                <thead className="border-b border-white/10 text-white/70">
+              <table className="min-w-full text-left text-sm text-[var(--site-text-muted)]">
+                <thead className="border-b border-[var(--site-border)] text-[var(--site-text-muted)]">
                   <tr>
                     <th className="py-3 pr-6">Email</th>
                     <th className="py-3 pr-6">Enrolled</th>
@@ -128,8 +128,8 @@ const AnalyticsTab = ({ offeringAnalytics = [], userLearningPaths = [] }) => {
                 </thead>
                 <tbody className="divide-y divide-white/10">
                   {pageActiveUsers.map((profile) => (
-                    <tr key={profile.user_id} className="hover:bg-white/5">
-                      <td className="py-3 pr-6 font-medium text-white">{profile.email}</td>
+                    <tr key={profile.user_id} className="hover:bg-[var(--site-surface)]/5">
+                      <td className="py-3 pr-6 font-medium text-[var(--site-text-muted)]">{profile.email}</td>
                       <td className="py-3 pr-6">{profile.total_enrolled ?? 0}</td>
                       <td className="py-3 pr-6">{profile.avg_course_progress != null ? `${profile.avg_course_progress.toFixed(1)}%` : "—"}</td>
                     </tr>
@@ -146,10 +146,10 @@ const AnalyticsTab = ({ offeringAnalytics = [], userLearningPaths = [] }) => {
           </div>
 
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-white/50">At-risk learners</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[var(--site-text-muted)]">At-risk learners</p>
             <div className="mt-3 overflow-x-auto">
-              <table className="min-w-full text-left text-sm text-white/80">
-                <thead className="border-b border-white/10 text-white/70">
+              <table className="min-w-full text-left text-sm text-[var(--site-text-muted)]">
+                <thead className="border-b border-[var(--site-border)] text-[var(--site-text-muted)]">
                   <tr>
                     <th className="py-3 pr-6">Email</th>
                     <th className="py-3 pr-6">Current</th>
@@ -158,8 +158,8 @@ const AnalyticsTab = ({ offeringAnalytics = [], userLearningPaths = [] }) => {
                 </thead>
                 <tbody className="divide-y divide-white/10">
                   {pageAtRiskUsers.map((profile) => (
-                    <tr key={profile.user_id} className="hover:bg-white/5">
-                      <td className="py-3 pr-6 font-medium text-white">{profile.email}</td>
+                    <tr key={profile.user_id} className="hover:bg-[var(--site-surface)]/5">
+                      <td className="py-3 pr-6 font-medium text-[var(--site-text-muted)]">{profile.email}</td>
                       <td className="py-3 pr-6">{profile.currently_learning ?? 0}</td>
                       <td className="py-3 pr-6">{formatDate(profile.last_activity_at)}</td>
                     </tr>
