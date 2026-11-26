@@ -67,7 +67,7 @@ const MyCoursesPage = ({ embedded = false }) => {
         const haystack = [
           course.courseTitle,
           course.courseDescription,
-          course.isActive ? "ongoing active" : "expired",
+          course.isRevoked ? "revoked" : course.isActive ? "ongoing active" : "expired",
           course.createdAt,
           course.expiresAt,
         ]
@@ -91,18 +91,18 @@ const MyCoursesPage = ({ embedded = false }) => {
   const expiredCourseCount = Math.max(0, courses.length - activeCourseCount);
 
   const content = (
-    <main ref={pageRef} className={embedded ? "h-full" : "mx-auto max-w-6xl py-28"}>
-      <div className={embedded ? "rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/20" : ""}>
+    <main ref={pageRef} className={embedded ? "h-full" : "mx-auto max-w-5xl py-28"}>
+      <div className={embedded ? "rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-5 shadow-2xl shadow-lg" : ""}>
         <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-200/80">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--site-brand-primary-text)]">
               Learning portal
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h1 className={embedded ? "text-2xl font-semibold text-white" : "text-3xl font-semibold text-white sm:text-4xl"}>
+              <h1 className={embedded ? "text-2xl font-semibold text-[var(--site-text)]" : "text-3xl font-semibold text-[var(--site-text)] sm:text-4xl"}>
                 My Courses
               </h1>
-              {courses.length !== 0 && <span className="rounded-full border border-teal-300/30 bg-teal-300/10 px-3 py-1 text-xs font-semibold text-teal-100">
+              {courses.length !== 0 && <span className="rounded-full border border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--site-brand-primary-text)]">
                 {courses.length} total
               </span>}
             </div>
@@ -110,32 +110,32 @@ const MyCoursesPage = ({ embedded = false }) => {
 
           {courses.length !== 0 && <div className="flex flex-col gap-3 sm:flex-row xl:w-[29rem] items-end">
             <label className="block flex-1 space-y-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-white/45">
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--site-text)]">
                 Search
               </span>
               <span className="relative block">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--site-text-muted)]" />
                 <input
                   type="search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Search courses"
-                  className="h-11 w-full rounded-xl border border-white/15 bg-black/30 pl-9 pr-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-teal-300 focus:ring-2 focus:ring-teal-300/20"
+                  className="h-11 w-full rounded-xl border border-[var(--site-border)] bg-[var(--site-background)]/30 pl-9 pr-3 text-sm text-[var(--site-text-muted)] outline-none transition placeholder:text-[var(--site-text-muted)] focus:border-[var(--site-brand-primary)] focus:ring-2 focus:ring-[var(--site-brand-primary)]/20"
                 />
               </span>
             </label>
 
             <label className="block space-y-2 sm:w-28 sm:shrink-0">
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-white/45">
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--site-text)]">
                 Show
               </span>
               <select
                 value={pageSize}
                 onChange={(event) => setPageSize(Number(event.target.value))}
-                className="h-11 rounded-xl border border-white/15 bg-black/30 px-3 text-sm text-white outline-none transition focus:border-teal-300 focus:ring-2 focus:ring-teal-300/20"
+                className="h-11 rounded-xl border border-[var(--site-border)] bg-[var(--site-background)]/30 px-3 text-sm text-[var(--site-text-muted)] outline-none transition focus:border-[var(--site-brand-primary)] focus:ring-2 focus:ring-[var(--site-brand-primary)]/20"
               >
                 {pageSizeOptions.map((option) => (
-                  <option key={option} value={option} className="bg-gray-950">
+                  <option key={option} value={option} className="bg-[var(--site-background)]">
                     {option}
                   </option>
                 ))}
@@ -146,17 +146,17 @@ const MyCoursesPage = ({ embedded = false }) => {
 
         {/* dont need below div redundunt */}
         {/* <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <div className="flex-1 rounded-2xl border border-white/10 bg-black/20 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Active</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{activeCourseCount}</p>
+          <div className="flex-1 rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-text)]">Active</p>
+            <p className="mt-2 text-2xl font-semibold text-[var(--site-text)]">{activeCourseCount}</p>
           </div>
-          <div className="flex-1 rounded-2xl border border-white/10 bg-black/20 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Expired</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{expiredCourseCount}</p>
+          <div className="flex-1 rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-text)]">Expired</p>
+            <p className="mt-2 text-2xl font-semibold text-[var(--site-text)]">{expiredCourseCount}</p>
           </div>
-          <div className="flex-1 rounded-2xl border border-white/10 bg-black/20 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Showing</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{visibleCourses.length}</p>
+          <div className="flex-1 rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-text)]">Showing</p>
+            <p className="mt-2 text-2xl font-semibold text-[var(--site-text)]">{visibleCourses.length}</p>
           </div>
         </div> */}
 
@@ -167,31 +167,31 @@ const MyCoursesPage = ({ embedded = false }) => {
                 <div
                   key={index}
                   data-gsap-pulse
-                  className="h-56 rounded-2xl border border-white/10 bg-white/5 xl:basis-[calc(50%-0.5rem)]"
+                  className="h-56 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 xl:basis-[calc(50%-0.5rem)]"
                 />
               ))}
             </div>
           ) : courses.length === 0 ? (
-            <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-white/10 bg-black/20 p-8 text-center text-white/70">
-              <BookOpen className="h-10 w-10 text-teal-200/70" />
-              <p className="mt-4 text-lg font-semibold text-white">No courses yet</p>
-              <p className="mt-2 max-w-md text-sm text-white/55">
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-8 text-center text-[var(--site-text-muted)]">
+              <BookOpen className="h-10 w-10 text-[var(--site-brand-primary-text)]" />
+              <p className="mt-4 text-lg font-semibold text-[var(--site-text)]">No courses yet</p>
+              <p className="mt-2 max-w-md text-sm text-[var(--site-text-muted)]">
                 Purchased courses will appear here with your private access links.
               </p>
               <Link
                 to="/#programs"
-                className="mt-6 inline-flex rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2 text-sm font-semibold text-teal-100 hover:border-teal-200 hover:bg-teal-300/20"
+                className="mt-6 inline-flex rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-5 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-brand-primary)]/20"
               >
                 Browse courses
               </Link>
             </div>
           ) : visibleCourses.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-8 text-center text-white/70">
+            <div className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-8 text-center text-[var(--site-text-muted)]">
               No courses match your search.
             </div>
           ) : (
             <>
-              <div className="mb-4 flex flex-col gap-2 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-4 flex flex-col gap-2 text-sm text-[var(--site-text-muted)] sm:flex-row sm:items-center sm:justify-between">
                 <span>
                   Showing {resultStart}-{resultEnd} of {visibleCourses.length} courses
                 </span>
@@ -202,73 +202,77 @@ const MyCoursesPage = ({ embedded = false }) => {
                 {pagedCourses.map((course) => (
                   <article
                     key={course.id}
-                    className="flex min-h-64 flex-col rounded-2xl border border-white/10 bg-black/20 p-5 transition hover:border-teal-300/35 hover:bg-teal-300/[0.06] xl:basis-[calc(50%-0.5rem)]"
+                    className="flex min-h-64 flex-col rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-5 transition hover:border-[var(--site-brand-primary)]/35 hover:bg-[var(--site-brand-primary)]/[0.06] xl:basis-[calc(50%-0.5rem)]"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-teal-300/25 bg-teal-300/10 text-teal-100">
+                        <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-brand-primary)]/25 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]">
                           <BookOpen className="h-5 w-5" />
                         </div>
-                        <h3 className="text-lg font-semibold leading-snug text-white">{course.courseTitle}</h3>
+                        <h3 className="text-lg font-semibold leading-snug text-[var(--site-text)]">{course.courseTitle}</h3>
                       </div>
                       {course.isActive ? (
-                        <span className="shrink-0 rounded-full border border-teal-300/40 bg-teal-300/10 px-3 py-1 text-xs font-semibold text-teal-100">
+                        <span className="shrink-0 rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--site-brand-primary-text)]">
                           Active
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full border border-rose-300/40 bg-rose-300/10 px-3 py-1 text-xs font-semibold text-rose-100">
-                          Expired
+                        <span className="shrink-0 rounded-full border border-[var(--site-brand-accent)]/40 bg-[var(--site-brand-accent)]/10 px-3 py-1 text-xs font-semibold text-[var(--site-brand-accent-text)]">
+                          {course.isRevoked ? "Access revoked" : "Expired"}
                         </span>
                       )}
                     </div>
 
                     {course.courseDescription ? (
-                      <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-white/60">
+                      <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-[var(--site-text-muted)]">
                         {course.courseDescription}
                       </p>
                     ) : null}
 
                     <div className="mt-4">
-                      <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/45">
+                      <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-text)]">
                         <span>Progress</span>
                         <span>{course.progressPercent || 0}%</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-2 overflow-hidden rounded-full bg-[var(--site-surface)]/10">
                         <div
-                          className="h-full rounded-full bg-teal-300 transition-all duration-300"
+                          className="h-full rounded-full bg-[var(--site-brand-primary)] transition-all duration-300"
                           style={{ width: `${course.progressPercent || 0}%` }}
                         />
                       </div>
-                      <p className="mt-2 text-xs text-white/45">
+                      <p className="mt-2 text-xs text-[var(--site-text-muted)]">
                         {course.completedLessons || 0} of {course.totalLessons || 0} lessons completed
                       </p>
                     </div>
 
-                    <div className="mt-auto flex flex-col gap-2 pt-5 text-xs text-white/50 sm:flex-row sm:flex-wrap">
+                    <div className="mt-auto flex flex-col gap-2 pt-5 text-xs text-[var(--site-text-muted)] sm:flex-row sm:flex-wrap">
                       <p className="inline-flex items-center gap-2">
-                        <CalendarDays className="h-4 w-4 text-white/35" />
+                        <CalendarDays className="h-4 w-4 text-[var(--site-text-muted)]" />
                         Bought {formatDate(course.createdAt)}
                       </p>
                       {course.expiresAt ? (
                         <p className="inline-flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-white/35" />
+                          <Clock className="h-4 w-4 text-[var(--site-text-muted)]" />
                           Expires {formatDate(course.expiresAt)}
                         </p>
                       ) : null}
                     </div>
 
-                    <a
-                      href={course.accessUrl}
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-sm font-semibold text-gray-950 transition hover:bg-teal-200"
-                    >
-                      Access course
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
+                    {course.isActive ? (
+                      <a
+                        href={course.accessUrl}
+                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--site-brand-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]"
+                      >
+                        Access course
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    ) : (
+                      <p className="mt-5 text-center text-sm text-[var(--site-text-muted)]">{course.isRevoked ? "This access has been revoked." : "This access period has ended."}</p>
+                    )}
                   </article>
                 ))}
               </div>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-white/50">
+                <p className="text-sm text-[var(--site-text-muted)]">
                   {visibleCourses.length} matching {visibleCourses.length === 1 ? "course" : "courses"}
                 </p>
                 <div className="flex gap-3">
@@ -276,7 +280,7 @@ const MyCoursesPage = ({ embedded = false }) => {
                     type="button"
                     onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                     disabled={safeCurrentPage === 1}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-teal-300 hover:text-teal-200 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--site-border)] px-4 py-2 text-sm font-semibold text-[var(--site-text)] transition hover:border-[var(--site-brand-primary)] hover:text-[var(--site-brand-primary-text)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     Previous
@@ -285,7 +289,7 @@ const MyCoursesPage = ({ embedded = false }) => {
                     type="button"
                     onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                     disabled={safeCurrentPage === totalPages}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-teal-300 hover:text-teal-200 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--site-border)] px-4 py-2 text-sm font-semibold text-[var(--site-text)] transition hover:border-[var(--site-brand-primary)] hover:text-[var(--site-brand-primary-text)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-4 w-4" />
@@ -303,7 +307,7 @@ const MyCoursesPage = ({ embedded = false }) => {
     return content;
   }
 
-  return <div className="min-h-screen bg-gray-950 text-white">{content}</div>;
+  return <div className="storefront-theme min-h-screen">{content}</div>;
 };
 
 export default MyCoursesPage;

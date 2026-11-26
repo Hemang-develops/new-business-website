@@ -57,16 +57,15 @@ create index if not exists storefront_booking_access_email_idx
 
 alter table public.storefront_booking_access enable row level security;
 
--- Users can read their own bookings (not cancelled/revoked)
+-- Users can read all of their booking history; revoked/cancelled records are
+-- shown without an active meeting link in the profile.
 drop policy if exists "Users read own booking access" on public.storefront_booking_access;
 create policy "Users read own booking access"
   on public.storefront_booking_access
   for select
   to authenticated
   using (
-    revoked_at is null
-    and status <> 'cancelled'
-    and (
+    (
       user_id = auth.uid()
       or lower(btrim(customer_email)) = lower(btrim(auth.jwt() ->> 'email'))
     )

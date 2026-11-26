@@ -26,47 +26,60 @@ const formatTime = (value) => {
 const STATUS = {
   pending: {
     label: "Awaiting schedule",
-    className: "border-amber-300/40 bg-amber-300/10 text-amber-100",
+    className: "border-[var(--site-brand-accent)]/40 bg-[var(--site-brand-accent)]/10 text-[var(--site-brand-accent-text)]",
   },
   confirmed: {
     label: "Confirmed",
-    className: "border-teal-300/40 bg-teal-300/10 text-teal-100",
+    className: "border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]",
   },
   rescheduled: {
     label: "Rescheduled",
-    className: "border-sky-300/40 bg-sky-300/10 text-sky-100",
+    className: "border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]",
+  },
+  ongoing: {
+    label: "In progress",
+    className: "border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]",
   },
   completed: {
     label: "Completed",
-    className: "border-white/20 bg-white/[0.06] text-white/50",
+    className: "border-[var(--site-border)] bg-[var(--site-surface)]/[0.06] text-[var(--site-text-muted)]",
+  },
+  cancelled: {
+    label: "Cancelled",
+    className: "border-[var(--site-brand-accent)]/40 bg-[var(--site-brand-accent)]/10 text-[var(--site-brand-accent-text)]",
+  },
+  revoked: {
+    label: "Access revoked",
+    className: "border-[var(--site-brand-accent)]/40 bg-[var(--site-brand-accent)]/10 text-[var(--site-brand-accent-text)]",
   },
 };
 
 /**
- * Groups meetings into three buckets:
- *  - "upcoming"  — confirmed/rescheduled with a future scheduledAt
- *  - "pending"   — not yet scheduled (status === 'pending')
- *  - "past"      — completed OR scheduledAt is in the past
+ * Keep only sessions that are upcoming, in progress, or awaiting a schedule.
  */
 const groupMeetings = (meetings) => {
   const now = new Date();
   const upcoming = [];
   const pending = [];
-  const past = [];
+  const ongoing = [];
 
   for (const m of meetings) {
-    if (m.status === "completed") {
-      past.push(m);
-    } else if (!m.scheduledAt || m.status === "pending") {
-      pending.push(m);
-    } else if (new Date(m.scheduledAt) >= now) {
+    const scheduledTime = m.scheduledAt ? Date.parse(m.scheduledAt) : Number.NaN;
+
+    if (["completed", "cancelled", "revoked"].includes(m.status)) {
+      continue;
+    } else if (m.status === "ongoing") {
+      ongoing.push(m);
+    } else if (Number.isFinite(scheduledTime) && scheduledTime >= now.getTime()) {
       upcoming.push(m);
+    } else if (!Number.isFinite(scheduledTime) || m.status === "pending") {
+      pending.push(m);
     } else {
-      past.push(m);
+      continue;
     }
   }
 
-  return { upcoming, pending, past };
+  return { upcoming, ongoing, pending };
 };
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -76,17 +89,21 @@ const MyMeetingsTab = () => {
   const pageRef = useRef(null);
   const [meetings, setMeetings] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   useGsapPulse(pageRef, "[data-gsap-pulse]", [isLoading]);
 
   useEffect(() => {
     const load = async () => {
       setIsLoading(true);
+      setLoadError(false);
       try {
         const data = await getUserMeetings(user?.email, user?.id);
         setMeetings(data);
-      } catch {
+      } catch (error) {
+        console.error("[MyMeetingsTab] Could not load current bookings", error);
         setMeetings([]);
+        setLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -94,23 +111,23 @@ const MyMeetingsTab = () => {
     load();
   }, [user?.email, user?.id]);
 
-  const { upcoming, pending, past } = groupMeetings(meetings);
+  const { upcoming, ongoing, pending } = groupMeetings(meetings);
 
   return (
     <div
       ref={pageRef}
-      className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/20"
+      className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-5 shadow-2xl shadow-lg"
     >
       {/* Header */}
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-200/80">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--site-brand-primary-text)]">
             Scheduled sessions
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <h2 className="text-2xl font-semibold text-white">My Meetings</h2>
+            <h2 className="text-2xl font-semibold text-[var(--site-text)]">My Meetings</h2>
             {meetings.length !== 0 && (
-              <span className="rounded-full border border-teal-300/30 bg-teal-300/10 px-3 py-1 text-xs font-semibold text-teal-100">
+              <span className="rounded-full border border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--site-brand-primary-text)]">
                 {meetings.length} total
               </span>
             )}
@@ -126,17 +143,21 @@ const MyMeetingsTab = () => {
               <div
                 key={i}
                 data-gsap-pulse
-                className="h-44 rounded-2xl border border-white/10 bg-white/5"
+                className="h-44 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)]/5"
               />
             ))}
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-6 text-sm text-[var(--site-text-muted)]">
+            Your current bookings could not be loaded. Please refresh and try again.
           </div>
         ) : meetings.length === 0 ? (
           <EmptyState />
         ) : (
           <div className="flex flex-col gap-8">
             <MeetingGroup label="Upcoming" items={upcoming} />
+            <MeetingGroup label="In progress" items={ongoing} />
             <MeetingGroup label="Awaiting Schedule" items={pending} />
-            <MeetingGroup label="Past" items={past} dimmed />
           </div>
         )}
       </div>
@@ -146,16 +167,16 @@ const MyMeetingsTab = () => {
 
 // ─── Group ────────────────────────────────────────────────────────────────────
 
-const MeetingGroup = ({ label, items, dimmed = false }) => {
+const MeetingGroup = ({ label, items }) => {
   if (!items.length) return null;
   return (
     <section>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/40">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--site-text)]">
         {label}
       </p>
       <div className="flex flex-col gap-4 xl:flex-row xl:flex-wrap">
         {items.map((meeting) => (
-          <MeetingCard key={meeting.id} meeting={meeting} dimmed={dimmed} />
+          <MeetingCard key={meeting.id} meeting={meeting} />
         ))}
       </div>
     </section>
@@ -164,7 +185,7 @@ const MeetingGroup = ({ label, items, dimmed = false }) => {
 
 // ─── Card ─────────────────────────────────────────────────────────────────────
 
-const MeetingCard = ({ meeting, dimmed }) => {
+const MeetingCard = ({ meeting }) => {
   const config = STATUS[meeting.status] ?? STATUS.pending;
   const dateStr = formatDate(meeting.scheduledAt);
   const timeStr = formatTime(meeting.scheduledAt);
@@ -172,19 +193,15 @@ const MeetingCard = ({ meeting, dimmed }) => {
 
   return (
     <article
-      className={`flex min-h-44 flex-col rounded-2xl border border-white/10 bg-black/20 p-5 transition xl:basis-[calc(50%-0.5rem)] ${
-        dimmed
-          ? "opacity-60 hover:opacity-80"
-          : "hover:border-teal-300/35 hover:bg-teal-300/[0.06]"
-      }`}
+      className="flex min-h-44 flex-col rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-5 transition hover:border-[var(--site-brand-primary)]/35 hover:bg-[var(--site-brand-primary)]/[0.06] xl:basis-[calc(50%-0.5rem)]"
     >
       {/* Top row */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-teal-300/25 bg-teal-300/10 text-teal-100">
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-brand-primary)]/25 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]">
             <Video className="h-5 w-5" />
           </div>
-          <h3 className="text-lg font-semibold leading-snug text-white">
+          <h3 className="text-lg font-semibold leading-snug text-[var(--site-text)]">
             {meeting.title}
           </h3>
         </div>
@@ -197,34 +214,37 @@ const MeetingCard = ({ meeting, dimmed }) => {
 
       {/* Description */}
       {normalizedDescription ? (
-        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/55">
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[var(--site-text-muted)]">
           {normalizedDescription}
         </p>
       ) : null}
 
       {/* Notes from admin */}
       {meeting.notes ? (
-        <p className="mt-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs italic text-white/50">
+        <p className="mt-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 px-3 py-2 text-xs italic text-[var(--site-text-muted)]">
           {meeting.notes}
         </p>
       ) : null}
 
       {/* Meta */}
-      <div className="mt-auto flex flex-wrap gap-3 pt-4 text-xs text-white/50">
+      <div className="mt-auto flex flex-wrap gap-3 pt-4 text-xs text-[var(--site-text-muted)]">
+        {meeting.createdAt ? (
+          <span>Booked {formatDate(meeting.createdAt)}</span>
+        ) : null}
         {dateStr ? (
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="h-3.5 w-3.5 text-white/35" />
+            <CalendarDays className="h-3.5 w-3.5 text-[var(--site-text-muted)]" />
             {dateStr}{timeStr ? ` · ${timeStr}` : ""}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 text-amber-200/60">
+          <span className="inline-flex items-center gap-1.5 text-[var(--site-brand-accent-text)]">
             <CalendarDays className="h-3.5 w-3.5" />
             Date to be confirmed
           </span>
         )}
         {meeting.durationMinutes && (
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-white/35" />
+            <Clock className="h-3.5 w-3.5 text-[var(--site-text-muted)]" />
             {meeting.durationMinutes} min
           </span>
         )}
@@ -235,17 +255,43 @@ const MeetingCard = ({ meeting, dimmed }) => {
         )}
       </div>
 
-      {/* Join button — only if there's a URL and it's not past */}
-      {meeting.meetingUrl && !dimmed && (
-        <a
-          href={meeting.meetingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-sm font-semibold text-gray-950 transition hover:bg-teal-200"
-        >
-          Join meeting
-          <ArrowUpRight className="h-4 w-4" />
-        </a>
+      {/* Actions for the still-active session or paid booking */}
+      {(meeting.meetingUrl || meeting.bookingUrl || meeting.manageUrl) && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {meeting.meetingUrl && (
+            <a
+              href={meeting.meetingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--site-brand-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]/90"
+            >
+              Join meeting
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
+          {meeting.manageUrl && meeting.scheduledAt && (
+            <a
+              href={meeting.manageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-5 py-2.5 text-sm font-semibold text-[var(--site-brand-primary-text)] transition hover:bg-[var(--site-brand-primary)]/20"
+            >
+              Modify booking
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
+          {!meeting.scheduledAt && meeting.bookingUrl && (
+            <a
+              href={meeting.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--site-brand-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]/90"
+            >
+              Schedule session
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
+        </div>
       )}
     </article>
   );
@@ -254,17 +300,17 @@ const MeetingCard = ({ meeting, dimmed }) => {
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 const EmptyState = () => (
-  <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-white/10 bg-black/20 p-8 text-center">
-    <Video className="h-10 w-10 text-teal-200/70" />
-    <p className="mt-4 text-lg font-semibold text-white">
-      No meetings booked yet
+  <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-[var(--site-border)] bg-[var(--site-background)]/20 p-8 text-center">
+    <Video className="h-10 w-10 text-[var(--site-brand-primary-text)]" />
+    <p className="mt-4 text-lg font-semibold text-[var(--site-text)]">
+      No current sessions or booking access
     </p>
-    <p className="mt-2 max-w-md text-sm text-white/55">
-      Your one-on-one sessions will appear here once you book a meeting.
+    <p className="mt-2 max-w-md text-sm text-[var(--site-text-muted)]">
+      Future sessions and paid bookings waiting to be scheduled will appear here.
     </p>
     <Link
       to="/#programs"
-      className="mt-6 inline-flex rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2 text-sm font-semibold text-teal-100 hover:border-teal-200 hover:bg-teal-300/20"
+      className="mt-6 inline-flex rounded-full border border-[var(--site-brand-primary)]/40 bg-[var(--site-brand-primary)]/10 px-5 py-2 text-sm font-semibold text-[var(--site-brand-primary-text)] hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-brand-primary)]/20"
     >
       Book a session
     </Link>

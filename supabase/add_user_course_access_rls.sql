@@ -1,4 +1,4 @@
--- Allow signed-in users to see their own purchased courses in My Courses.
+-- Allow signed-in users to see their own course purchase history in My Courses.
 
 begin;
 
@@ -11,25 +11,23 @@ create policy "Users read own course access"
   for select
   to authenticated
   using (
-    revoked_at is null
-    and (
+    (
       user_id = auth.uid()
       or lower(btrim(customer_email)) = lower(btrim(auth.jwt() ->> 'email'))
     )
   );
 
 drop policy if exists "Users read purchased active courses" on public.storefront_courses;
-create policy "Users read purchased active courses"
+drop policy if exists "Users read purchased courses" on public.storefront_courses;
+create policy "Users read purchased courses"
   on public.storefront_courses
   for select
   to authenticated
   using (
-    is_active = true
-    and exists (
+    exists (
       select 1
       from public.storefront_course_access access
       where access.course_id = storefront_courses.id
-        and access.revoked_at is null
         and (
           access.user_id = auth.uid()
           or lower(btrim(access.customer_email)) = lower(btrim(auth.jwt() ->> 'email'))

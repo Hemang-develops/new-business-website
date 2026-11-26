@@ -22,6 +22,7 @@ export const getUserPurchases = async (userEmail, userId) => {
       created_at,
       offering:storefront_offerings(id,title,summary)
     `)
+    .eq("status", "paid")
     .order("created_at", { ascending: false });
 
   const normalizedEmail = String(userEmail || "").trim().toLowerCase();
@@ -39,19 +40,24 @@ export const getUserPurchases = async (userEmail, userId) => {
     return [];
   }
 
-  return (data || []).map((purchase) => ({
-    id: purchase.id,
-    offeringId: purchase.offering_id,
-    title: purchase.offering?.title || purchase.offering_id,
-    summary: purchase.offering?.summary || "",
-    paymentProvider: purchase.payment_provider,
-    amount: purchase.amount,
-    currency: purchase.currency,
-    fulfillmentMode: purchase.fulfillment_mode,
-    status: purchase.status,
-    deliveryStatus: purchase.delivery_status,
-    deliveryUrl: purchase.delivery_url || "",
-    expiresAt: purchase.expires_at,
-    createdAt: purchase.created_at,
-  }));
+  return (data || [])
+    .filter((purchase) =>
+      purchase.fulfillment_mode !== "booking" &&
+      (!purchase.expires_at || Date.parse(purchase.expires_at) > Date.now()),
+    )
+    .map((purchase) => ({
+      id: purchase.id,
+      offeringId: purchase.offering_id,
+      title: purchase.offering?.title || purchase.offering_id,
+      summary: purchase.offering?.summary || "",
+      paymentProvider: purchase.payment_provider,
+      amount: purchase.amount,
+      currency: purchase.currency,
+      fulfillmentMode: purchase.fulfillment_mode,
+      status: purchase.status,
+      deliveryStatus: purchase.delivery_status,
+      deliveryUrl: purchase.delivery_url || "",
+      expiresAt: purchase.expires_at,
+      createdAt: purchase.created_at,
+    }));
 };

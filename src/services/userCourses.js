@@ -56,8 +56,7 @@ export const getUserCourseAccess = async (userEmail, userId) => {
         created_at,
         expires_at,
         revoked_at
-      `)
-      .is("revoked_at", null);
+      `);
 
     const { data: courseAccess, error } = await applyUserAccessFilter(query, normalizedEmail, userId)
       .order("created_at", { ascending: false });
@@ -146,7 +145,8 @@ export const getUserCourseAccess = async (userEmail, userId) => {
           expiresAt: access.expires_at,
           courseTitle: course?.title || "Course",
           courseDescription: course?.description,
-          isActive: !access.expires_at || new Date(access.expires_at) > new Date(),
+          isRevoked: Boolean(access.revoked_at),
+          isActive: !access.revoked_at && (!access.expires_at || new Date(access.expires_at) > new Date()),
           totalLessons,
           completedLessons,
           progressPercent,
@@ -195,15 +195,18 @@ export const getUserCourseByOfferingId = async (userEmail, offeringId, userId) =
       .eq("offering_id", normalizedOfferingId)
       .is("revoked_at", null);
 
-    const { data: courseAccess, error } = await applyUserAccessFilter(query, normalizedEmail, userId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: accessRecords, error } = await applyUserAccessFilter(query, normalizedEmail, userId)
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("[userCourses] Query error:", error);
       return null;
     }
+
+    const now = Date.now();
+    const courseAccess = (accessRecords || []).find(
+      (access) => !access.expires_at || new Date(access.expires_at).getTime() > now,
+    ) || accessRecords?.[0];
 
     console.log("[userCourses] courseAccess result:", courseAccess);
 
