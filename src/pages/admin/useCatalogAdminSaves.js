@@ -87,6 +87,18 @@ const getSalePrice = (regularPrice, discountValue, discountType) => {
   return salePrice;
 };
 
+const getFreeProductError = ({ isFreeProduct, fulfillmentMode, digitalDeliveryType, deliveryUrl, courses, offeringId, requireReady }) => {
+  if (!isFreeProduct) return null;
+  if (fulfillmentMode !== "digital") return "Free local products must use digital fulfillment.";
+  if (!requireReady) return null;
+  if (digitalDeliveryType === "course") {
+    return courses.some((course) => course.offering_id === offeringId && course.is_active)
+      ? null
+      : "Link an active course before saving this free product.";
+  }
+  return String(deliveryUrl || "").trim() ? null : "Add a download URL before saving this free product.";
+};
+
 export default function useCatalogAdminSaves({
   editor,
   courses,
@@ -169,6 +181,19 @@ export default function useCatalogAdminSaves({
         : null;
       if (!hasExternalUrl && !["digital", "booking", "reading"].includes(fulfillmentMode)) {
         setStatus({ type: "error", message: "Choose a fulfillment mode before saving the product." });
+        return false;
+      }
+      const freeProductError = getFreeProductError({
+        isFreeProduct,
+        fulfillmentMode,
+        digitalDeliveryType: editor.digital_delivery_type || "download",
+        deliveryUrl: editor.delivery_url,
+        courses,
+        offeringId: editor.id,
+        requireReady: shouldPublish,
+      });
+      if (freeProductError) {
+        setStatus({ type: "error", message: freeProductError });
         return false;
       }
       if (!hasExternalUrl && !isFreeProduct && shouldPublish && fulfillmentMode === "digital") {
@@ -459,6 +484,19 @@ export default function useCatalogAdminSaves({
       const priceUsd = parseUsdPrice(newOffering.price_usd);
       if (!hasExternalUrl && !isFreeProduct && priceUsd == null) {
         setStatus({ type: "error", message: "Add a USD price, enter 0 for a free product, or provide an external URL." });
+        return false;
+      }
+      const freeProductError = getFreeProductError({
+        isFreeProduct,
+        fulfillmentMode,
+        digitalDeliveryType: newOffering.digital_delivery_type || "download",
+        deliveryUrl: newOffering.delivery_url,
+        courses,
+        offeringId: nextId,
+        requireReady: Boolean(publishVersion),
+      });
+      if (freeProductError) {
+        setStatus({ type: "error", message: freeProductError });
         return false;
       }
       const salePriceUsd = !hasExternalUrl && !isFreeProduct && priceUsd != null
