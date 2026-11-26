@@ -1,17 +1,20 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge"
 import {
   Card,
-  CardAction,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { TrendingUpIcon, TrendingDownIcon } from "lucide-react"
 
-export function SectionCards({ stats }: { stats?: any }) {
+interface DashboardStats {
+  courseRevenueLabel?: string
+  totalSubscribers?: number
+  courseEnrollments?: number
+}
+
+export function SectionCards({ stats }: { stats?: DashboardStats }) {
   const cards = [
     { label: "Total Revenue", value: stats?.courseRevenueLabel || "No volume", note: "From recorded purchases" },
     { label: "New Subscribers", value: stats?.totalSubscribers ?? 0, note: "Confirmed newsletter subscribers" },

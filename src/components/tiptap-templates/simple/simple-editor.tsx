@@ -227,16 +227,8 @@ export function SimpleEditor({
     content: String(value || "").trim(),
   })
 
-  const rect = useCursorVisibility({
-    editor,
-    overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
-  })
-
-  useEffect(() => {
-    if (!isMobile && mobileView !== "main") {
-      setMobileView("main")
-    }
-  }, [isMobile, mobileView])
+  const rect = useCursorVisibility({ editor, overlayRef: toolbarRef })
+  const activeMobileView = isMobile ? mobileView : "main"
 
   useEffect(() => {
     if (!editor) {
@@ -245,7 +237,7 @@ export function SimpleEditor({
 
     const nextHtml = String(value || "").trim()
     if (editor.getHTML() !== nextHtml) {
-      editor.commands.setContent(nextHtml || "<p></p>", false)
+      editor.commands.setContent(nextHtml || "<p></p>", { emitUpdate: false })
     }
   }, [editor, value])
 
@@ -280,7 +272,7 @@ export function SimpleEditor({
               : {}),
           }}
         >
-          {mobileView === "main" ? (
+          {activeMobileView === "main" ? (
             <MainToolbarContent
               onHighlighterClick={() => setMobileView("highlighter")}
               onLinkClick={() => setMobileView("link")}
@@ -288,7 +280,7 @@ export function SimpleEditor({
             />
           ) : (
             <MobileToolbarContent
-              type={mobileView === "highlighter" ? "highlighter" : "link"}
+              type={activeMobileView === "highlighter" ? "highlighter" : "link"}
               onBack={() => setMobileView("main")}
             />
           )}

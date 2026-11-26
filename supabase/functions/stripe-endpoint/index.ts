@@ -1,5 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+type CheckoutConfig = {
+  currencies?: Record<string, { unitAmount?: number | string }>;
+};
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -83,12 +87,12 @@ const getCanonicalProductAmount = async (productId: string, currency: string) =>
     throw configError;
   }
 
-  const config = configRow?.config && typeof configRow.config === "object" ? configRow.config as Record<string, any> : null;
+  const config = configRow?.config && typeof configRow.config === "object" ? configRow.config as CheckoutConfig : null;
   if (!config) {
     throw new Error("Checkout pricing for this product is not configured.");
   }
 
-  const currencies = config.currencies && typeof config.currencies === "object" ? config.currencies as Record<string, any> : {};
+  const currencies = config.currencies ?? {};
   const usdAmount = Number(currencies.usd?.unitAmount ?? 0);
   if (!Number.isFinite(usdAmount) || usdAmount <= 0) {
     throw new Error("This product does not have a valid USD base price.");
@@ -156,8 +160,13 @@ const verifyCheckoutSession = async (sessionId: string, productId: string) => {
     });
     if (!response.ok) return false;
 
-    const session = await response.json() as Record<string, any>;
-    const metadata = session.metadata as Record<string, unknown> | undefined;
+    const session = await response.json() as {
+      metadata?: Record<string, unknown> | null;
+      currency?: string | null;
+      amount_total?: number | null;
+      payment_status?: string;
+    };
+    const metadata = session.metadata;
     const sessionCurrency = String(session.currency || "usd").trim().toLowerCase();
     const sessionAmount = Number(session.amount_total || 0);
 

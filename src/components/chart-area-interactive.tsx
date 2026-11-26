@@ -147,6 +147,8 @@ export function ChartAreaInteractive({ data = fallbackChartData }: { data?: Arra
 
   React.useEffect(() => {
     if (isMobile) {
+      // The selected default follows the viewport when it changes.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTimeRange("7d")
     }
   }, [isMobile])

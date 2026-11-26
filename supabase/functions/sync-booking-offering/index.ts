@@ -1,7 +1,6 @@
 const CAL_API_BASE = "https://api.cal.com/v2";
 const CAL_API_VERSION = "2024-06-14";
 const ALLOWED_CTA_TYPES = new Set(["booking", "checkout", "contact"]);
-const ALLOWED_SESSION_FORMATS = new Set(["google-meet"]);
 
 type OfferingPayload = {
   id: string;
@@ -46,17 +45,13 @@ const slugify = (value: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-const getLocationPayload = (sessionFormat: string) => {
+const getLocationPayload = () => {
   return [{ type: "integration", integration: "google-meet" }];
 };
 
 const buildEventTypePayload = (offering: OfferingPayload, username: string) => {
   const normalizedTitle = String(offering.title || "").trim();
   const duration = Math.max(15, Number(offering.duration_minutes || 60));
-  const sessionFormat = ALLOWED_SESSION_FORMATS.has(String(offering.session_format || ""))
-    ? String(offering.session_format)
-    : "google-meet";
-
   return {
     title: normalizedTitle,
     slug: slugify(offering.id || normalizedTitle),
@@ -69,7 +64,7 @@ const buildEventTypePayload = (offering: OfferingPayload, username: string) => {
       value: 30,
       rolling: true,
     },
-    locations: getLocationPayload(sessionFormat),
+    locations: getLocationPayload(),
     bookingFields: [
       { type: "name", required: true },
       { type: "email", required: true },

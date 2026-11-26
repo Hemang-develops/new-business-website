@@ -67,8 +67,21 @@ const escapeHtml = (value: string) =>
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/\"/g, "&quot;")
+    .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+
+type OfferingRecord = {
+  id: string
+  title?: string | null
+  summary?: string | null
+  booking_url?: string | null
+  access_expiry_days?: number | null
+  fulfillment_mode: string
+  fulfillment_version?: number | null
+  digital_delivery_type?: string | null
+  delivery_url?: string | null
+  reading_email_body?: string | null
+}
 
 const recordPurchase = async ({
   offering,
@@ -82,7 +95,7 @@ const recordPurchase = async ({
   currency,
   userId,
 }: {
-  offering: Record<string, any>;
+  offering: OfferingRecord;
   customerEmail: string;
   customerName?: string | null;
   country?: string | null;

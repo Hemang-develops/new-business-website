@@ -116,6 +116,8 @@ export function useLinkHandler(props: LinkHandlerProps) {
     const { href } = editor.getAttributes("link")
 
     if (isLinkActive(editor) && url === null) {
+      // Initialize local form state from the active Tiptap selection.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUrl(href || "")
     }
   }, [editor, url])

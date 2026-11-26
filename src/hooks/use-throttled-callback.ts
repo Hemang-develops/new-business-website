@@ -1,7 +1,7 @@
 import throttle from "lodash.throttle"
 
 import { useUnmount } from "@/hooks/use-unmount"
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 
 interface ThrottleSettings {
   leading?: boolean | undefined
@@ -18,25 +18,25 @@ const defaultOptions: ThrottleSettings = {
  *
  * @param fn The function to throttle
  * @param wait The time in ms to wait before calling the function
- * @param dependencies The dependencies to watch for changes
  * @param options The throttle options
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function useThrottledCallback<T extends (...args: any[]) => any>(
-  fn: T,
+export function useThrottledCallback<Args extends unknown[], Result>(
+  fn: (...args: Args) => Result,
   wait = 250,
-  dependencies: React.DependencyList = [],
   options: ThrottleSettings = defaultOptions
-): {
-  (this: ThisParameterType<T>, ...args: Parameters<T>): ReturnType<T>
-  cancel: () => void
-  flush: () => void
-} {
-  const handler = useMemo(
-    () => throttle<T>(fn, wait, options),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    dependencies
-  )
+) {
+  const callbackRef = useRef(fn)
+  useEffect(() => {
+    callbackRef.current = fn
+  }, [fn])
+
+  const handler = useMemo(() => throttle(
+    // Lodash calls this later from an event; it always reads the latest committed callback.
+    // eslint-disable-next-line react-hooks/refs
+    (...args: Args) => callbackRef.current(...args),
+    wait,
+    { leading: options.leading, trailing: options.trailing }
+  ), [wait, options.leading, options.trailing])
 
   useUnmount(() => {
     handler.cancel()

@@ -2,6 +2,7 @@ import type { Editor } from "@tiptap/react"
 import { useWindowSize } from "@/hooks/use-window-size"
 import { useBodyRect } from "@/hooks/use-element-rect"
 import { useEffect } from "react"
+import type { RefObject } from "react"
 
 export interface CursorVisibilityOptions {
   /**
@@ -12,6 +13,7 @@ export interface CursorVisibilityOptions {
    * Reference to the toolbar element that may obscure the cursor
    */
   overlayHeight?: number
+  overlayRef?: RefObject<Element | null>
 }
 
 /**
@@ -25,6 +27,7 @@ export interface CursorVisibilityOptions {
 export function useCursorVisibility({
   editor,
   overlayHeight = 0,
+  overlayRef,
 }: CursorVisibilityOptions) {
   const { height: windowHeight } = useWindowSize()
   const rect = useBodyRect({
@@ -48,8 +51,9 @@ export function useCursorVisibility({
         const availableSpace = windowHeight - cursorCoords.top
 
         // If the cursor is hidden behind the overlay or offscreen, scroll it into view
-        if (availableSpace < overlayHeight) {
-          const targetCursorY = Math.max(windowHeight / 2, overlayHeight)
+        const currentOverlayHeight = overlayRef?.current?.getBoundingClientRect().height ?? overlayHeight
+        if (availableSpace < currentOverlayHeight) {
+          const targetCursorY = Math.max(windowHeight / 2, currentOverlayHeight)
           const currentScrollY = window.scrollY
           const cursorAbsoluteY = cursorCoords.top + currentScrollY
           const newScrollY = cursorAbsoluteY - targetCursorY
@@ -63,7 +67,7 @@ export function useCursorVisibility({
     }
 
     ensureCursorVisibility()
-  }, [editor, overlayHeight, windowHeight, rect.height])
+  }, [editor, overlayHeight, overlayRef, windowHeight, rect.height])
 
   return rect
 }

@@ -205,7 +205,6 @@ function App() {
                         </Suspense>
                       }
                     />
-                    />
                     <Route
                       path="*"
                       element={

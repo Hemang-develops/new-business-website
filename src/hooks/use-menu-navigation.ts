@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 type Orientation = "horizontal" | "vertical" | "both"
 
@@ -59,9 +59,28 @@ export function useMenuNavigation<T>({
   orientation = "vertical",
   autoSelectFirstItem = true,
 }: MenuNavigationOptions<T>) {
-  const [selectedIndex, setSelectedIndex] = useState<number>(
-    autoSelectFirstItem ? 0 : -1
-  )
+  const [selection, setSelection] = useState({
+    query,
+    autoSelectFirstItem,
+    index: autoSelectFirstItem ? 0 : -1,
+  })
+  if (query && (selection.query !== query || selection.autoSelectFirstItem !== autoSelectFirstItem)) {
+    setSelection({ query, autoSelectFirstItem, index: autoSelectFirstItem ? 0 : -1 })
+  }
+  const selectedIndex = query && (selection.query !== query || selection.autoSelectFirstItem !== autoSelectFirstItem)
+    ? autoSelectFirstItem ? 0 : -1
+    : selection.index
+  const setSelectedIndex = useCallback((nextIndex: React.SetStateAction<number>) => {
+    setSelection((current) => ({
+      query,
+      autoSelectFirstItem,
+      index: typeof nextIndex === "function"
+        ? nextIndex(query && (current.query !== query || current.autoSelectFirstItem !== autoSelectFirstItem)
+          ? autoSelectFirstItem ? 0 : -1
+          : current.index)
+        : nextIndex,
+    }))
+  }, [autoSelectFirstItem, query])
 
   useEffect(() => {
     const handleKeyboardNavigation = (event: KeyboardEvent) => {
@@ -176,16 +195,11 @@ export function useMenuNavigation<T>({
     containerRef,
     items,
     selectedIndex,
+    setSelectedIndex,
     onSelect,
     onClose,
     orientation,
   ])
-
-  useEffect(() => {
-    if (query) {
-      setSelectedIndex(autoSelectFirstItem ? 0 : -1)
-    }
-  }, [query, autoSelectFirstItem])
 
   return {
     selectedIndex: items.length ? selectedIndex : undefined,

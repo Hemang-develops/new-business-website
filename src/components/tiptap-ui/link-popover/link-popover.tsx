@@ -267,6 +267,8 @@ export const LinkPopover = forwardRef<HTMLButtonElement, LinkPopoverProps>(
 
     useEffect(() => {
       if (autoOpenOnLinkActive && isActive) {
+        // Synchronize the popover with Tiptap's current selection.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsOpen(true)
       }
     }, [autoOpenOnLinkActive, isActive])

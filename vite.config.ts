@@ -1,9 +1,10 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lookupCountry } from "./api/market/location.js";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,13 +14,13 @@ const marketApis = {
 };
 
 let geoapifyApiKey = "";
-const marketApi = () => ({
+const marketApi = (): Plugin => ({
   name: "market-api",
   configResolved(config) {
     geoapifyApiKey = loadEnv(config.mode, config.root, "").GEOAPIFY_API_KEY || "";
   },
   configureServer(server) {
-    server.middlewares.use("/api/market/location", async (request: any, response: any) => {
+    server.middlewares.use("/api/market/location", async (_request: IncomingMessage, response: ServerResponse) => {
       try {
         if (!geoapifyApiKey) throw new Error("GEOAPIFY_API_KEY is not configured");
         const country = await lookupCountry(geoapifyApiKey);
@@ -34,7 +35,7 @@ const marketApi = () => ({
       }
     });
     Object.entries(marketApis).forEach(([route, url]) => {
-      server.middlewares.use(route, async (_request: any, response: any) => {
+      server.middlewares.use(route, async (_request: IncomingMessage, response: ServerResponse) => {
         try {
           const upstream = await fetch(url);
           const data = await upstream.json();

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('basic smoke: root loads and has offerings or main content', async ({ page, baseURL }) => {
+test('basic smoke: root loads and has offerings or main content', async ({ page }) => {
   const response = await page.goto('/');
   // page.goto may return null in some contexts; assert load via content check
   if (response) {

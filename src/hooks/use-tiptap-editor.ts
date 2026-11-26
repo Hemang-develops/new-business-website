@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/react"
 import { useCurrentEditor, useEditorState } from "@tiptap/react"
-import { useEffect, useState } from "react"
+import { useCallback, useSyncExternalStore } from "react"
 
 function getActivePageEditor(editor: Editor): Editor | null {
   const storage = editor.storage as unknown as Record<string, unknown>
@@ -17,38 +17,27 @@ export function useTiptapEditor(providedEditor?: Editor | null): {
   const { editor: coreEditor } = useCurrentEditor()
   const mainEditor = providedEditor ?? coreEditor
 
-  const [storageEditor, setStorageEditor] = useState<Editor | null>(null)
-
-  useEffect(() => {
-    if (!mainEditor) {
-      setStorageEditor(null)
-      return
-    }
-
-    const updateHandler = () =>
-      setStorageEditor(getActivePageEditor(mainEditor))
-
-    updateHandler()
-
-    mainEditor.on("update", updateHandler)
-    mainEditor.on("selectionUpdate", updateHandler)
-
+  const subscribe = useCallback((onChange: () => void) => {
+    if (!mainEditor) return () => undefined
+    const activeEditor = getActivePageEditor(mainEditor)
+    mainEditor.on("update", onChange)
+    mainEditor.on("selectionUpdate", onChange)
+    activeEditor?.on("destroy", onChange)
     return () => {
-      mainEditor.off("update", updateHandler)
-      mainEditor.off("selectionUpdate", updateHandler)
+      mainEditor.off("update", onChange)
+      mainEditor.off("selectionUpdate", onChange)
+      activeEditor?.off("destroy", onChange)
     }
   }, [mainEditor])
-
-  useEffect(() => {
-    if (!storageEditor) return
-
-    const handleDestroy = () => setStorageEditor(null)
-
-    storageEditor.on("destroy", handleDestroy)
-    return () => {
-      storageEditor.off("destroy", handleDestroy)
-    }
-  }, [storageEditor])
+  const getSnapshot = useCallback(
+    () => {
+      if (!mainEditor) return null
+      const activeEditor = getActivePageEditor(mainEditor)
+      return activeEditor && !activeEditor.isDestroyed ? activeEditor : mainEditor
+    },
+    [mainEditor]
+  )
+  const storageEditor = useSyncExternalStore(subscribe, getSnapshot, () => mainEditor)
 
   const editorState = useEditorState({
     editor: storageEditor ?? mainEditor,

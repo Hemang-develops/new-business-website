@@ -99,15 +99,11 @@ export function useElementRect({
       })
     },
     throttleMs,
-    [enabled, getTargetElement],
     { leading: true, trailing: true }
   )
 
   useEffect(() => {
-    if (!enabled || !isClientSide()) {
-      setRect(initialRect)
-      return
-    }
+    if (!enabled || !isClientSide()) return
 
     const targetElement = getTargetElement()
     if (!targetElement) return
@@ -136,11 +132,10 @@ export function useElementRect({
 
     return () => {
       cleanup.forEach((fn) => fn())
-      setRect(initialRect)
     }
   }, [enabled, getTargetElement, updateRect, useResizeObserver])
 
-  return rect
+  return enabled ? rect : initialRect
 }
 
 /**

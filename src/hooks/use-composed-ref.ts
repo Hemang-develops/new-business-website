@@ -18,6 +18,7 @@ const updateRef = <T>(ref: NonNullable<UserRef<T>>, value: T | null) => {
   }
 }
 
+/* eslint-disable react-hooks/immutability -- React invokes this callback to attach and detach refs. */
 export const useComposedRef = <T extends HTMLElement>(
   libRef: React.RefObject<T | null>,
   userRef: UserRef<T>
@@ -43,5 +44,6 @@ export const useComposedRef = <T extends HTMLElement>(
     [libRef, userRef]
   )
 }
+/* eslint-enable react-hooks/immutability */
 
 export default useComposedRef
