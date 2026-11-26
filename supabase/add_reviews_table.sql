@@ -7,6 +7,7 @@ create table if not exists public.storefront_reviews (
   heading text,
   quote text not null,
   author text not null,
+  rating smallint check (rating is null or rating between 1 and 5),
   sort_order integer not null default 0,
   is_active boolean not null default true,
   updated_at timestamptz not null default now()
