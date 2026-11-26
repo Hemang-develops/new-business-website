@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { emailText, renderBrandedEmail } from "../_shared/email-template.ts";
+import { createEmailPalette, emailText, renderBrandedEmail } from "../_shared/email-template.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,7 +48,7 @@ Deno.serve(async (request) => {
     });
     const { data: siteSettings, error: settingsError } = await supabase
       .from("storefront_site_settings_composed_v")
-      .select("brand_support_email")
+      .select("brand_support_email,theme_primary,theme_primary_light,theme_secondary,theme_accent,theme_dark")
       .eq("id", 1)
       .maybeSingle();
     if (settingsError) throw settingsError;
@@ -60,6 +60,7 @@ Deno.serve(async (request) => {
       console.error("No support email is configured in storefront site settings.");
       return json(500, { error: "The contact form is temporarily unavailable." });
     }
+    const emailPalette = createEmailPalette(siteSettings);
 
     const text = [
       `Name: ${name}`,
@@ -87,6 +88,7 @@ Deno.serve(async (request) => {
           label: "Contact form",
           footerText: "Reply directly to this email to respond to the inquiry.",
           contentHtml: `<p><strong>Name:</strong> ${emailText(name)}</p><p><strong>Email:</strong> ${emailText(email)}</p>${support ? `<p><strong>Desired support:</strong> ${emailText(support)}</p>` : ""}<p><strong>Message:</strong><br>${emailText(message).replaceAll("\n", "<br>")}</p>`,
+          palette: emailPalette,
         }),
       }),
     });
