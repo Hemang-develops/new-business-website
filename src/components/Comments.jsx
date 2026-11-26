@@ -5,20 +5,15 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { uploadWebPImage } from "@/lib/imageUtils";
 import * as commentsService from "@/services/comments";
-
-const uuidv4 = () => {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-};
+import { useSiteSettings } from "@/context/SiteSettingsContext";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
   const { user, isAuthenticated } = useAuth();
+  const { settings } = useSiteSettings();
   const toast = useToast();
+  const commentsEnabled = settings?.commentsEnabled !== false;
 
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -37,11 +32,19 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
 
   useEffect(() => {
     mounted.current = true;
+    if (!commentsEnabled) {
+      setComments([]);
+      setHasMore(false);
+      setLoading(false);
+      return () => {
+        mounted.current = false;
+      };
+    }
     loadComments(limit);
     return () => {
       mounted.current = false;
     };
-  }, [pageType, pageId]);
+  }, [pageType, pageId, moduleId, commentsEnabled]);
 
   const loadComments = async (take = 5) => {
     setLoading(true);
@@ -104,7 +107,6 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
       }
 
       const payload = {
-        id: uuidv4(),
         page_type: pageType,
         page_id: String(pageId),
         module_id: moduleId,
@@ -113,11 +115,10 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
         author_name: user.name || user.email || "Anonymous",
         content: text || null,
         image_url: imageUrl,
-        is_visible: true,
+        is_visible: false,
       };
 
-      const created = await commentsService.createComment(payload);
-      setComments((previous) => [created, ...previous]);
+      await commentsService.createComment(payload);
 
       if (isReply) {
         setReplyFor(null);
@@ -129,7 +130,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
         setCommentImageFile(null);
         setCommentUploaderKey((k) => k + 1);
       }
-      toast.success("Comment posted");
+      toast.success("Comment submitted for admin approval.");
     } catch (err) {
       console.error(err);
       toast.error(err?.message || "Could not post comment");
@@ -139,6 +140,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
   };
 
   const handleDelete = async (commentId) => {
+    if (!window.confirm("Delete this comment? This can’t be undone.")) return;
     try {
       const { error } = await commentsService.deleteComment(commentId);
       if (error) throw error;
@@ -152,12 +154,16 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
   const handleEdit = async (commentId, newContent) => {
     try {
       await commentsService.updateComment(commentId, { content: newContent });
-      setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, content: newContent } : c)));
-      toast.success("Comment updated");
+      setComments((prev) => prev.filter((comment) => comment.id !== commentId));
+      toast.success("Comment updated and resubmitted for admin approval.");
     } catch (err) {
       toast.error("Unable to update comment");
     }
   };
+
+  if (!commentsEnabled) {
+    return null;
+  }
 
   const CommentAvatar = ({ src, alt, sizeClass = "h-12 w-12" }) => (
     <Avatar className={`${sizeClass} overflow-hidden`}>
@@ -171,7 +177,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
         <CommentAvatar src={user?.profileImage} alt={user?.name || "Your avatar"} sizeClass="h-10 w-10" />
         <div className="flex-1">
           <textarea
-            className="w-full min-h-[88px] rounded-3xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-teal-400/30"
+            className="w-full min-h-[88px] rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] px-4 py-3 text-sm text-[var(--site-text)] placeholder:text-[var(--site-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--site-brand-primary)]/30"
             placeholder="Write a reply..."
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
@@ -179,7 +185,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <ImageUploader key={replyUploaderKey} onPick={(file) => handleImagePick(file, "reply")} disabled={submitting} />
             <button
-              className="ml-auto rounded-full bg-teal-500 px-5 py-2 text-sm font-semibold text-gray-950 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="ml-auto rounded-full bg-[var(--site-brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary-light)] hover:text-[var(--site-on-primary-light)] disabled:cursor-not-allowed disabled:opacity-50"
               disabled={submitting}
               onClick={() => submitComment(parentId, true)}
             >
@@ -194,14 +200,13 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
   const commentRows = comments.filter((c) => !c.parent_id);
 
   return (
-    <section className="text-white">
+    <section className="text-[var(--site-text)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-xl font-semibold">Comments</h3>
-          {/* <p className="text-sm text-white/70">Questions, feedback, or quick notes about this {pageType}.</p> */}
         </div>
         {!isAuthenticated && (
-          <div className="px-4 py-2 text-sm text-teal-100">
+            <div className="px-4 py-2 text-sm text-[var(--site-brand-primary-light-text)]">
             Sign in to join the conversation.
           </div>
         )}
@@ -212,7 +217,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
           <CommentAvatar src={user?.profileImage} alt={user?.name || "Your avatar"} sizeClass="h-12 w-12" />
           <div className="flex-1">
             <textarea
-              className="w-full min-h-[96px] resize-none rounded-3xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-teal-400/30"
+              className="w-full min-h-[96px] resize-none rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] px-4 py-3 text-sm text-[var(--site-text)] placeholder:text-[var(--site-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--site-brand-primary)]/30"
               placeholder={isAuthenticated ? "Share your thoughts..." : "Sign in to post a comment"}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
@@ -221,7 +226,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <ImageUploader key={commentUploaderKey} onPick={(file) => handleImagePick(file)} disabled={!isAuthenticated} />
               <button
-                className="ml-auto rounded-full bg-teal-500 px-5 py-2 text-sm font-semibold text-gray-950 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="ml-auto rounded-full bg-[var(--site-brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary-light)] hover:text-[var(--site-on-primary-light)] disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={submitting || !isAuthenticated}
                 onClick={() => submitComment(null)}
               >
@@ -234,7 +239,7 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
 
       <div className="pt-8 space-y-4">
         {loading ? (
-          <p className="text-white/60">Loading comments...</p>
+          <p className="text-[var(--site-text-muted)]">Loading comments...</p>
         ) : commentRows.length ? (
           commentRows.map((entry) => (
             <CommentThread
@@ -254,13 +259,13 @@ const Comments = ({ pageType = "offering", pageId, moduleId = null }) => {
             />
           ))
         ) : (
-          <p className="text-white/60">No comments yet. Be the first to start the conversation.</p>
+          <p className="text-[var(--site-text-muted)]">No comments yet. Be the first to start the conversation.</p>
         )}
       </div>
 
       {hasMore && (
         <div className="text-center pt-4">
-          <button onClick={() => loadComments(limit + 5)} className="rounded-full border border-white/10 bg-white/5 px-6 py-2 text-sm text-white transition hover:bg-white/10">
+          <button onClick={() => loadComments(limit + 5)} className="rounded-full border border-[var(--site-border)] bg-[var(--site-surface)] px-6 py-2 text-sm text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]/10">
             Load more
           </button>
         </div>
@@ -280,7 +285,7 @@ const CommentThread = ({ entry, comments, currentUser, replyFor, onReply, onDele
       {replyFor === entry.id && replyBox(entry.id)}
       {replies.length > 0 && (
         // ponytail: cap indent at depth 4 so mobile doesn't run out of space
-        <div className={`mt-3 space-y-3 ${depth < 4 ? "ml-6 border-l border-white/10 pl-5" : ""}`}>
+        <div className={`mt-3 space-y-3 ${depth < 4 ? "ml-6 border-l border-[var(--site-border)] pl-5" : ""}`}>
           {replies.map((reply) => (
             <CommentThread
               key={reply.id}
@@ -318,36 +323,36 @@ const CommentItem = ({ entry, currentUser, onReply, onDelete, onEdit }) => {
       <CommentAvatar src={avatarSrc} alt={entry.author_name || "Author avatar"} sizeClass="h-11 w-11" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-white">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--site-text)]">
             <span className="font-semibold">{entry.author_name}</span>
-            <span className="text-white/50">•</span>
-            <span className="text-xs text-white/60">{new Date(entry.created_at).toLocaleString()}</span>
+            <span className="text-[var(--site-text-muted)]">•</span>
+            <span className="text-xs text-[var(--site-text-muted)]">{new Date(entry.created_at).toLocaleString()}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-white/70">
-            <button className="transition hover:text-white" onClick={onReply}>Reply</button>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--site-text-muted)]">
+            <button className="transition hover:text-[var(--site-brand-primary-light-text)]" onClick={onReply}>Reply</button>
             {currentUser?.id === entry.author_id && (
               <>
-                <button className="transition hover:text-white" onClick={() => setEditing((value) => !value)}>
+                <button className="transition hover:text-[var(--site-brand-primary-light-text)]" onClick={() => setEditing((value) => !value)}>
                   {editing ? "Cancel" : "Edit"}
                 </button>
-                <button className="transition hover:text-white" onClick={() => onDelete(entry.id)}>
+                <button className="transition hover:text-[var(--site-brand-primary-light-text)]" onClick={() => onDelete(entry.id)}>
                   Delete
                 </button>
               </>
             )}
           </div>
         </div>
-        <div className="mt-3 text-sm text-white/90">
+        <div className="mt-3 text-sm text-[var(--site-text)]">
           {editing ? (
             <div className="space-y-3">
               <textarea
-                className="w-full min-h-[92px] rounded-3xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-400/30"
+                className="w-full min-h-[92px] rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] px-4 py-3 text-sm text-[var(--site-text)] focus:outline-none focus:ring-2 focus:ring-[var(--site-brand-primary)]/30"
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
               />
               <div className="flex gap-2">
                 <button
-                  className="rounded-full bg-teal-500 px-4 py-2 text-sm font-semibold text-gray-950"
+                  className="rounded-full bg-[var(--site-brand-primary)] px-4 py-2 text-sm font-semibold text-[var(--site-on-primary)] hover:bg-[var(--site-brand-primary-light)] hover:text-[var(--site-on-primary-light)]"
                   onClick={() => {
                     onEdit(entry.id, draftText);
                     setEditing(false);
@@ -355,7 +360,7 @@ const CommentItem = ({ entry, currentUser, onReply, onDelete, onEdit }) => {
                 >
                   Save
                 </button>
-                <button className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/80" onClick={() => setEditing(false)}>
+                <button className="rounded-full border border-[var(--site-border)] px-4 py-2 text-sm text-[var(--site-text-muted)]" onClick={() => setEditing(false)}>
                   Cancel
                 </button>
               </div>
@@ -365,7 +370,7 @@ const CommentItem = ({ entry, currentUser, onReply, onDelete, onEdit }) => {
           )}
         </div>
         {entry.image_url && (
-          <div className="mt-3 overflow-hidden rounded-2xl max-w-xs sm:max-w-sm max-h-[250px] border border-white/5 bg-black/20">
+          <div className="mt-3 max-h-[250px] max-w-xs overflow-hidden rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] sm:max-w-sm">
             <img
               src={entry.image_url}
               alt={entry.image_alt || "comment image"}

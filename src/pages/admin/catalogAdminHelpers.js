@@ -39,7 +39,8 @@ export const userLearningPathView =
   import.meta.env.VITE_SUPABASE_USER_LEARNING_PATH_VIEW || "storefront_user_learning_path_v";
 export const contentAuditTrailView =
   import.meta.env.VITE_SUPABASE_CONTENT_AUDIT_TRAIL_VIEW || "storefront_content_audit_trail_v";
-export const storageBucket = import.meta.env.VITE_SUPABASE_STORAGE_BUCKET || "site-media";
+export const storageBucket =
+  (import.meta.env.VITE_SUPABASE_STORAGE_BUCKET || "site-media").trim().replace(/\s+/g, "-");
 export const courseStorageBucket = import.meta.env.VITE_SUPABASE_COURSE_STORAGE_BUCKET || "course-content";
 export const defaultCalcomHostId = import.meta.env.VITE_CALCOM_DEFAULT_HOST_ID || "";
 

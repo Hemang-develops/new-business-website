@@ -4,12 +4,12 @@ import { TooltipProvider } from './components/ui/tooltip';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import { ToastProvider } from './context/ToastContext';
-import { loadSavedTheme } from './utils/themeGenerator';
 import './styles/globals.css';
 import SiteLoadingScreen from './components/storefront/SiteLoadingScreen';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 import logger from './utils/logger';
 import CookieConsentBanner from './components/common/CookieConsentBanner';
+import CurrentOfferPopup from './components/storefront/CurrentOfferPopup';
 
 const Home = lazy(() => import('./pages/storefront/Home').then((module) => ({ default: module.Home })));
 const Buy = lazy(() => import('./pages/storefront/Buy'));
@@ -24,9 +24,6 @@ const PrivacyPolicyPage = lazy(() => import('./pages/storefront/LegalPages').the
 const TermsOfServicePage = lazy(() => import('./pages/storefront/LegalPages').then((module) => ({ default: module.TermsOfServicePage })));
 const CookiePolicyPage = lazy(() => import('./pages/storefront/LegalPages').then((module) => ({ default: module.CookiePolicyPage })));
 const ErrorPage = lazy(() => import('./pages/storefront/ErrorPage').then((module) => ({ default: module.ErrorPage })));
-
-// Apply any saved theme at startup
-loadSavedTheme();
 
 function RouteScrollController() {
   const location = useLocation();
@@ -100,6 +97,7 @@ function App() {
                 <LoggerContextBinder />
                 <div className="flex flex-col min-h-screen">
                   <CookieConsentBanner />
+                  <CurrentOfferPopup />
                   <main className="flex-1">
                     <Routes>
                     <Route

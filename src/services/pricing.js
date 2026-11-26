@@ -1,3 +1,17 @@
+const USD_AMOUNT_PATTERN = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/;
+
+export const parseUsdAmount = (value) => {
+  const raw = String(value ?? "").trim();
+  if (!USD_AMOUNT_PATTERN.test(raw)) return null;
+  const amount = Number(raw.replaceAll(",", ""));
+  return Number.isFinite(amount) ? amount : null;
+};
+
+export const parseUsdPrice = (value) => {
+  const amount = parseUsdAmount(value);
+  return amount > 0 ? amount : null;
+};
+
 export const formatAmountFromMajor = (amount, currencyCode, maximumFractionDigits = 2) =>
   new Intl.NumberFormat(undefined, {
     style: "currency",

@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { applyThemeVariables, useSiteSettings } from "../../context/SiteSettingsContext";
 import { useToast } from "../../context/ToastContext";
 import { supabase } from "../../supabase-client";
+import { parseUsdAmount } from "../../services/pricing";
 import { Skeleton } from "../../components/ui/skeleton";
 import { useGsapPulse } from "../../hooks/useGsapMotion";
 import { defaultSiteSettings, normalizeSiteSettingsFromRows } from "../../services/siteSettings";
@@ -14,22 +15,27 @@ import {
   BarChart3,
   BookOpen,
   CheckCircle2,
+  CircleHelp,
   FileSearch,
   Home,
   Layers3,
   LayoutDashboard,
   Mail,
+  Megaphone,
   Menu,
+  MessageSquare,
   MessageSquareQuote,
   Package,
   X,
 } from "lucide-react";
 import SharedContentTab from "./SharedContentTab";
 import ReviewsTab from "./ReviewsTab";
+import CommentsModerationTab from "./CommentsModerationTab";
 import FulfillmentTab from "./FulfillmentTab";
 import ReviewSaveSummaryModal from "./ReviewSaveSummaryModal";
 import ProductsTab from "./ProductsTab";
 import WebsiteTab from "./WebsiteTab";
+import FAQsTab from "./FAQsTab";
 import CoursesTab from "./CourseWorkspaceTab";
 import useCatalogAdminSaves from "./useCatalogAdminSaves";
 import useCatalogAdminUploads from "./useCatalogAdminUploads";
@@ -58,6 +64,7 @@ import {
   toLines,
 } from "./catalogAdminHelpers";
 import NewsletterTab from "./NewsletterTab";
+import OfferPopupTab from "./OfferPopupTab";
 import AnalyticsTab from "./AnalyticsTab";
 import ContentAuditTab from "./ContentAuditTab";
 import LegalDocumentsManager from "../../components/admin/LegalDocumentsManager";
@@ -68,10 +75,13 @@ const adminTabs = [
   { id: "analytics", label: "Analytics", icon: BarChart3 },
   { id: "content-audit", label: "Content Audit", icon: FileSearch },
   { id: "site", label: "Website", icon: Home },
+  { id: "faqs", label: "FAQs", icon: CircleHelp },
   { id: "newsletter", label: "Newsletter", icon: Mail },
+  { id: "offer-popup", label: "Offer Popup", icon: Megaphone },
   { id: "offerings", label: "Products", icon: Package },
   { id: "courses", label: "Courses", icon: BookOpen },
   { id: "shared", label: "Checkout Content", icon: Layers3 },
+  { id: "comments", label: "Comments", icon: MessageSquare },
   { id: "reviews", label: "Reviews", icon: MessageSquareQuote },
   { id: "fulfillment", label: "Fulfillment", icon: CheckCircle2 },
   { id: "legal-documents", label: "Legal Docs", icon: FileSearch },
@@ -131,6 +141,7 @@ const CatalogAdmin = () => {
     manualInstructionsText: "",
     legalNotesText: "",
     closingNotesText: "",
+    newsletterConsentLabel: "",
   });
   const [siteSettingsEditor, setSiteSettingsEditor] = useState(defaultSiteSettings);
   const [selectedSiteSectionId, setSelectedSiteSectionId] = useState("hero");
@@ -328,14 +339,14 @@ const CatalogAdmin = () => {
         results = await Promise.all([
           supabase
             .from(globalContentTable)
-            .select("manual_instructions,legal_notes,closing_notes")
+            .select("manual_instructions,legal_notes,closing_notes,newsletter_consent_label")
             .eq("id", 1)
             .maybeSingle(),
           supabase.from(sectionsTable).select("*").order("sort_order", { ascending: true }),
           supabase.from(offeringsTable).select("*").order("sort_order", { ascending: true }),
           supabase
             .from(reviewsTable)
-            .select("id,placement,offering_id,heading,quote,author,image_url,image_alt,sort_order,is_active")
+            .select("id,placement,offering_id,heading,quote,author,image_url,image_alt,rating,sort_order,is_active")
             .order("placement", { ascending: true })
             .order("sort_order", { ascending: true })
             .order("id", { ascending: true }),
@@ -434,6 +445,7 @@ const CatalogAdmin = () => {
         manualInstructionsText: toLines(sharedContentData.manual_instructions || []),
         legalNotesText: toLines(sharedContentData.legal_notes || []),
         closingNotesText: toLines(sharedContentData.closing_notes || []),
+        newsletterConsentLabel: sharedContentData.newsletter_consent_label || "",
       });
       setSiteSettingsEditor(
         normalizeSiteSettingsFromRows({
@@ -531,8 +543,16 @@ const CatalogAdmin = () => {
       setEditor(null);
       return;
     }
+    const regularPrice = parseUsdAmount(selected.price_usd);
+    const salePrice = parseUsdAmount(selected.sale_price_usd);
     setEditor({
       ...selected,
+      sale_discount_value: selected.sale_price_usd && regularPrice > 0
+        ? selected.sale_badge_type === "amount"
+          ? Number((regularPrice - salePrice).toFixed(2))
+          : Number((((regularPrice - salePrice) / regularPrice) * 100).toFixed(2))
+        : "",
+      sale_badge_type: selected.sale_badge_type || "percent",
       cta_type: selected.cta_type === "booking" ? "booking" : "checkout",
       fulfillment_mode: selected.fulfillment_mode || (selected.booking_enabled ? "booking" : "digital"),
       digital_delivery_type: selected.digital_delivery_type || "download",
@@ -636,11 +656,14 @@ const CatalogAdmin = () => {
         ],
       };
     });
-  const removeSiteSectionItem = (itemKey) =>
+  const removeSiteSectionItem = (itemKey) => {
+    const item = siteSettingsEditor.sectionItems.find((entry) => entry.key === itemKey);
+    if (!window.confirm(`Delete ${item?.title || "this section item"}?`)) return;
     setSiteSettingsEditor((prev) => ({
       ...prev,
       sectionItems: prev.sectionItems.filter((item) => item.key !== itemKey),
     }));
+  };
   const moveSiteSectionItem = (itemKey, direction) =>
     setSiteSettingsEditor((prev) => {
       const item = prev.sectionItems.find((entry) => entry.key === itemKey);
@@ -694,11 +717,14 @@ const CatalogAdmin = () => {
         ],
       };
     });
-  const removeSiteLink = (linkKey) =>
+  const removeSiteLink = (linkKey) => {
+    const link = siteSettingsEditor.links.find((entry) => entry.key === linkKey);
+    if (!window.confirm(`Delete ${link?.label || "this link"}?`)) return;
     setSiteSettingsEditor((prev) => ({
       ...prev,
       links: prev.links.filter((link) => link.key !== linkKey),
     }));
+  };
   const moveSiteLink = (linkKey, direction) =>
     setSiteSettingsEditor((prev) => {
       const link = prev.links.find((entry) => entry.key === linkKey);
@@ -800,15 +826,18 @@ const CatalogAdmin = () => {
   };
   const updateCourseModule = (moduleId, name, value) =>
     setCourseModules((prev) => prev.map((m) => (m.id === moduleId ? { ...m, [name]: value } : m)));
-  const addCourseModule = () => {
+  const addCourseModule = (parentModuleId = null) => {
     if (!selectedCourse) return;
-    const scopedModules = courseModules.filter((m) => m.course_id === selectedCourse.id);
+    const scopedModules = courseModules.filter((m) => (
+      m.course_id === selectedCourse.id && (m.parent_module_id || null) === parentModuleId
+    ));
     const moduleId = crypto.randomUUID();
     setCourseModules((prev) => [
       ...prev,
       {
         id: moduleId,
         course_id: selectedCourse.id,
+        parent_module_id: parentModuleId,
         sort_order: scopedModules.length,
         title: "New module",
         description: "",
@@ -818,8 +847,13 @@ const CatalogAdmin = () => {
     return moduleId;
   };
   const deleteCourseModule = (moduleId) => {
+    const deletedModule = courseModules.find((module) => module.id === moduleId);
     setDeletedCourseModuleIds((prev) => [...new Set([...prev, moduleId])]);
-    setCourseModules((prev) => prev.filter((m) => m.id !== moduleId));
+    setCourseModules((prev) => prev
+      .filter((module) => module.id !== moduleId)
+      .map((module) => module.parent_module_id === moduleId
+        ? { ...module, parent_module_id: deletedModule?.parent_module_id || null }
+        : module));
     // Also reset module_id for items in this module
     setCourseItems((prev) => prev.map((item) => (item.module_id === moduleId ? { ...item, module_id: null } : item)));
   };
@@ -914,6 +948,7 @@ const CatalogAdmin = () => {
       const moduleRows = currentModules.map((m, index) => ({
         id: getValidId(m.id),
         course_id: selectedCourse.id,
+        parent_module_id: getValidId(m.parent_module_id) || null,
         sort_order: index,
         title: m.title || "Untitled module",
         description: m.description || null,
@@ -1000,12 +1035,16 @@ const CatalogAdmin = () => {
     handleCreateSection,
     handleSaveGlobalContent,
     handleSaveOffering,
+    handleSaveFaqs,
+    handleSaveCommentsEnabled,
     handleSaveReviews,
     handleSaveSection,
     handleSaveSiteSettings,
     isCreatingOffering,
     isCreatingSection,
     isSavingGlobal,
+    isSavingFaqs,
+    isSavingCommentsEnabled,
     isSavingOffering,
     isSavingReviews,
     isSavingSection,
@@ -1102,12 +1141,19 @@ const CatalogAdmin = () => {
     removeSiteLink,
     removeSiteSectionItem,
     setSelectedSiteSectionId,
-    updateSiteFaqs,
     updateSiteFooter,
     updateSiteLink,
     updateSiteSection,
     updateSiteSectionItem,
     updateSiteSettings,
+  };
+  const faqState = {
+    isSavingFaqs,
+    siteSettingsEditor,
+  };
+  const faqActions = {
+    handleSaveFaqs,
+    updateSiteFaqs,
   };
   const sharedContentState = {
     globalEditor,
@@ -1120,6 +1166,7 @@ const CatalogAdmin = () => {
   const reviewsState = {
     isSavingReviews,
     offeringsBySection,
+    purchases,
     reviewsEditor,
     sections,
     uploadingTarget,
@@ -1161,7 +1208,7 @@ const CatalogAdmin = () => {
   };
 
   if (isLoading) {
-    return <div className="min-h-screen bg-gray-950 p-8 text-white">
+    return <div className="storefront-theme min-h-screen bg-[var(--site-background)] p-8 text-[var(--site-text-muted)]">
       {/* Checking account... */}
       <SiteLoadingScreen />
     </div>;
@@ -1173,43 +1220,43 @@ const CatalogAdmin = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gray-950 p-8 text-white">
-        <p className="rounded-2xl border border-rose-300/40 bg-rose-300/10 p-4">Access denied. Admin account required.</p>
+      <div className="storefront-theme min-h-screen bg-[var(--site-background)] p-8 text-[var(--site-text-muted)]">
+        <p className="rounded-2xl border border-[var(--site-brand-accent)]/40 bg-[var(--site-brand-accent)]/10 p-4">Access denied. Admin account required.</p>
       </div>
     );
   }
 
   return (
-    <div ref={adminRef} className="min-h-screen bg-gray-950 text-white">
+    <div ref={adminRef} className="storefront-theme min-h-screen bg-[var(--site-background)] text-[var(--site-text-muted)]">
       <Navigation />
       <main className="px-4 pb-20 pt-28 sm:px-6 lg:px-8">
         <div className={`mx-auto mb-6 flex max-w-[1500px] flex-wrap items-end justify-between gap-4 transition-[padding] duration-300 ${adminContentOffsetClass}`}>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.32em] text-teal-200/70">Admin</p>
+            <p className="text-xs font-bold uppercase tracking-[0.32em] text-[var(--site-brand-primary-text)]">Admin</p>
             <h1 className="mt-2 text-3xl font-semibold">Catalog Admin</h1>
-            <p className="mt-2 text-sm text-white/55">Manage offerings, courses, site content, and checkout experiences from one place.</p>
+            <p className="mt-2 text-sm text-[var(--site-text-muted)]">Manage offerings, courses, site content, and checkout experiences from one place.</p>
           </div>
-          <div className="rounded-full border border-teal-300/20 bg-teal-300/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-teal-100">
+          <div className="rounded-full border border-[var(--site-brand-primary)]/20 bg-[var(--site-brand-primary)]/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-brand-primary-text)]">
             {selectedAdminTab.label}
           </div>
         </div>
 
         {isLoadingData ? (
           <div data-gsap-pulse className="grid gap-5 md:grid-cols-[5rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
-            <div className="rounded-3xl border border-white/10 bg-[#11161f] p-3">
-              <Skeleton className="mb-4 h-10 w-full rounded-2xl bg-white/10" />
+            <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-3">
+              <Skeleton className="mb-4 h-10 w-full rounded-2xl bg-[var(--site-surface)]/10" />
               <div className="space-y-3">
-                <Skeleton className="h-11 w-full rounded-2xl bg-white/10" />
-                <Skeleton className="h-11 w-full rounded-2xl bg-white/10" />
-                <Skeleton className="h-11 w-full rounded-2xl bg-white/10" />
+                <Skeleton className="h-11 w-full rounded-2xl bg-[var(--site-surface)]/10" />
+                <Skeleton className="h-11 w-full rounded-2xl bg-[var(--site-surface)]/10" />
+                <Skeleton className="h-11 w-full rounded-2xl bg-[var(--site-surface)]/10" />
               </div>
             </div>
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
-              <Skeleton className="mb-6 h-8 w-1/4 bg-white/10" />
+            <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 p-6">
+              <Skeleton className="mb-6 h-8 w-1/4 bg-[var(--site-surface)]/10" />
               <div className="space-y-4">
-                <Skeleton className="h-20 w-full rounded-2xl bg-white/10" />
-                <Skeleton className="h-20 w-full rounded-2xl bg-white/10" />
-                <Skeleton className="h-20 w-full rounded-2xl bg-white/10" />
+                <Skeleton className="h-20 w-full rounded-2xl bg-[var(--site-surface)]/10" />
+                <Skeleton className="h-20 w-full rounded-2xl bg-[var(--site-surface)]/10" />
+                <Skeleton className="h-20 w-full rounded-2xl bg-[var(--site-surface)]/10" />
               </div>
             </div>
           </div>
@@ -1220,7 +1267,7 @@ const CatalogAdmin = () => {
             {!isMobileDrawerOpen ? (
               <button
                 type="button"
-                className="fixed bottom-5 right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full border border-teal-300/25 bg-gray-950/90 text-teal-100 shadow-2xl shadow-black/40 backdrop-blur md:hidden"
+                className="fixed bottom-5 right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--site-brand-primary)]/25 bg-[var(--site-background)]/90 text-[var(--site-brand-primary-text)] shadow-2xl shadow-lg backdrop-blur md:hidden"
                 aria-label="Open admin menu"
                 onClick={() => setIsMobileDrawerOpen(true)}
               >
@@ -1231,19 +1278,19 @@ const CatalogAdmin = () => {
             {isMobileDrawerOpen ? (
               <button
                 type="button"
-                className="fixed inset-0 z-30 bg-black/45 backdrop-blur-sm md:hidden"
+                className="fixed inset-0 z-30 bg-[var(--site-background)]/45 backdrop-blur-sm md:hidden"
                 aria-label="Close admin sidebar"
                 onClick={() => setIsMobileDrawerOpen(false)}
               />
             ) : null}
             <aside
               style={{ bottom: `${sidebarBottomOffset}px` }}
-              className={`fixed z-40 overflow-hidden border border-white/10 bg-[radial-gradient(circle_at_top,rgba(45,212,191,0.12),transparent_36%),linear-gradient(180deg,rgba(17,22,31,0.96),rgba(3,4,6,0.96))] shadow-2xl shadow-black/30 transition-[width,bottom] duration-300 md:left-6 md:top-24 md:rounded-3xl lg:left-8 ${isMobileDrawerOpen ? "left-4 top-20 block w-[18rem] rounded-3xl md:w-[4.75rem]" : "left-4 top-24 hidden w-[4.75rem] rounded-3xl md:block"} ${isSidebarExpanded ? "lg:w-[17rem]" : "lg:w-[4.75rem]"}`}>
+              className={`fixed z-40 overflow-hidden border border-[var(--site-border)] bg-[var(--site-surface)] shadow-2xl shadow-lg transition-[width,bottom] duration-300 md:left-6 md:top-24 md:rounded-3xl lg:left-8 ${isMobileDrawerOpen ? "left-4 top-20 block w-[18rem] rounded-3xl md:w-[4.75rem]" : "left-4 top-24 hidden w-[4.75rem] rounded-3xl md:block"} ${isSidebarExpanded ? "lg:w-[17rem]" : "lg:w-[4.75rem]"}`}>
               <div className="flex h-full flex-col">
-                <div className={`flex items-center border-b border-white/10 p-3 ${isMobileDrawerOpen ? "justify-between gap-3" : isSidebarExpanded ? "justify-center lg:justify-between lg:gap-3" : "justify-center"}`}>
+                <div className={`flex items-center border-b border-[var(--site-border)] p-3 ${isMobileDrawerOpen ? "justify-between gap-3" : isSidebarExpanded ? "justify-center lg:justify-between lg:gap-3" : "justify-center"}`}>
                   <div className={`min-w-0 transition-opacity ${isMobileDrawerOpen ? "opacity-100" : isSidebarExpanded ? "pointer-events-none w-0 opacity-0 lg:pointer-events-auto lg:w-auto lg:opacity-100" : "pointer-events-none w-0 opacity-0"}`}>
-                    <p className="truncate text-xs font-bold uppercase tracking-[0.24em] text-teal-200">High Frequencies</p>
-                    <p className="mt-1 truncate text-xs text-white/45">Admin control</p>
+                    <p className="truncate text-xs font-bold uppercase tracking-[0.24em] text-[var(--site-brand-primary-text)]">Nehal Patel</p>
+                    <p className="mt-1 truncate text-xs text-[var(--site-text-muted)]">Admin control</p>
                   </div>
                   <button
                     type="button"
@@ -1256,7 +1303,7 @@ const CatalogAdmin = () => {
                         setIsSidebarExpanded((value) => !value);
                       }
                     }}
-                    className={`inline-flex shrink-0 items-center justify-center rounded-full text-white/70 transition hover:border-teal-300/30 hover:bg-teal-300/10 hover:text-teal-100 ${isMobileDrawerOpen ? "h-11 w-11" : isSidebarExpanded ? "h-12 w-full max-lg:pointer-events-none lg:h-11 lg:w-11" : "h-12 w-full max-lg:pointer-events-none"}`}
+                    className={`inline-flex shrink-0 items-center justify-center rounded-full text-[var(--site-text-muted)] transition hover:border-[var(--site-brand-primary)]/30 hover:bg-[var(--site-brand-primary)]/10 hover:text-[var(--site-text)] ${isMobileDrawerOpen ? "h-11 w-11" : isSidebarExpanded ? "h-12 w-full max-lg:pointer-events-none lg:h-11 lg:w-11" : "h-12 w-full max-lg:pointer-events-none"}`}
                     aria-label={isMobileDrawerOpen || isSidebarExpanded ? "Collapse admin sidebar" : "Expand admin sidebar"}
                     title={isMobileDrawerOpen || isSidebarExpanded ? "Collapse sidebar" : "Expand sidebar"}
                   >
@@ -1302,11 +1349,11 @@ const CatalogAdmin = () => {
                             }
                           }}
                           className={`group relative flex h-12 w-full items-center rounded-2xl border text-sm font-semibold transition ${isMobileDrawerOpen ? "justify-start gap-3 px-3 text-left" : isSidebarExpanded ? "justify-center px-0 lg:justify-start lg:gap-3 lg:px-3 lg:text-left" : "justify-center px-0"} ${isActive
-                            ? "border-teal-300/30 bg-teal-300/15 text-teal-50 shadow-[0_16px_35px_rgba(45,212,191,0.12)]"
-                            : "border-transparent text-white/58 hover:border-white/10 hover:bg-white/[0.06] hover:text-white"
+                            ? "border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/15 text-[var(--site-brand-primary-text)] shadow-lg"
+                            : "border-transparent text-[var(--site-text-muted)] hover:border-[var(--site-brand-primary)] hover:bg-[var(--site-surface)]/[0.06] hover:text-[var(--site-text)]"
                             }`}
                         >
-                          <Icon className={`h-5 w-5 shrink-0 ${isActive ? "text-teal-200" : "text-white/42 group-hover:text-white/75"}`} />
+                          <Icon className={`h-5 w-5 shrink-0 ${isActive ? "text-[var(--site-brand-primary-text)]" : "text-[var(--site-text-muted)] group-hover:text-[var(--site-text)]"}`} />
                           {isMobileDrawerOpen || isSidebarExpanded ? <span className={`truncate ${isMobileDrawerOpen ? "" : "hidden lg:inline"}`}>{tab.label}</span> : null}
                         </button>
                       );
@@ -1335,13 +1382,24 @@ const CatalogAdmin = () => {
 
               {activeAdminTab === "site" ? <WebsiteTab state={websiteState} actions={websiteActions} /> : null}
 
+              {activeAdminTab === "faqs" ? <FAQsTab state={faqState} actions={faqActions} /> : null}
+
               {activeAdminTab === "newsletter" ? <NewsletterTab /> : null}
+
+              {activeAdminTab === "offer-popup" ? <OfferPopupTab /> : null}
 
               {activeAdminTab === "offerings" ? <ProductsTab state={productsState} actions={productsActions} /> : null}
 
               {activeAdminTab === "courses" ? <CoursesTab state={coursesState} actions={coursesActions} /> : null}
 
               {activeAdminTab === "shared" ? <SharedContentTab state={sharedContentState} actions={sharedContentActions} /> : null}
+
+              {activeAdminTab === "comments" ? (
+                <CommentsModerationTab
+                  isSavingCommentsEnabled={isSavingCommentsEnabled}
+                  onSaveCommentsEnabled={handleSaveCommentsEnabled}
+                />
+              ) : null}
 
               {activeAdminTab === "reviews" ? <ReviewsTab state={reviewsState} actions={reviewsActions} /> : null}
 

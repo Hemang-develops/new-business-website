@@ -1,4 +1,6 @@
 import { supabase } from "../supabase-client";
+import { fetchApprovedCustomerReviews } from "./customerReviews";
+import { parseUsdPrice } from "./pricing";
 
 import {
   sectionsTable,
@@ -53,11 +55,6 @@ const mapPrice = (row) => (row.price_usd ? { usd: String(row.price_usd) } : unde
 const sortBy = (list, key = "sort_order") =>
   [...(list || [])].sort((a, b) => Number(a?.[key] || 0) - Number(b?.[key] || 0));
 
-const parseUsdPrice = (value) => {
-  const numeric = Number(String(value || "").replace(/[^0-9.]/g, ""));
-  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
-};
-
 const formatUsdAmount = (amount) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -96,10 +93,21 @@ const mapOffering = (row, section, sharedContent, reviewMap) => {
   }));
 
   const storedCheckoutOptions = Array.isArray(row.checkout) ? row.checkout[0]?.config || null : row.checkout?.config || null;
+  const regularPriceUsd = parseUsdPrice(row.price_usd);
+  const configuredCheckoutUsd = Number(storedCheckoutOptions?.currencies?.usd?.unitAmount) / 100;
+  const salePriceUsd = parseUsdPrice(row.sale_price_usd) ?? (
+    regularPriceUsd != null && Number.isFinite(configuredCheckoutUsd) && configuredCheckoutUsd > 0 && configuredCheckoutUsd < regularPriceUsd
+      ? configuredCheckoutUsd
+      : null
+  );
 
   const offeringSpecificReviews = reviewMap.byOffering[row.id] || [];
-  const sharedBuyReviews = reviewMap.sharedBuy || [];
-  const mergedReviews = [...offeringSpecificReviews, ...sharedBuyReviews];
+  const otherOfferingReviews = Object.entries(reviewMap.byOffering)
+    .filter(([offeringId]) => offeringId !== row.id)
+    .flatMap(([, reviews]) => reviews);
+  const mergedReviews = offeringSpecificReviews.length
+    ? offeringSpecificReviews
+    : [...otherOfferingReviews, ...(reviewMap.sharedBuy || [])];
   const ctaType = row.cta_type === "booking" ? "booking" : "checkout";
   const checkoutOptions =
     storedCheckoutOptions || (ctaType === "checkout" || ctaType === "booking" ? buildCheckoutOptionsFromPrice(row) : null);
@@ -127,7 +135,11 @@ const mapOffering = (row, section, sharedContent, reviewMap) => {
     subtitle: row.subtitle || undefined,
     summary: row.summary || "",
     longDescription: row.long_description || undefined,
-    price: mapPrice(row),
+    price: salePriceUsd != null ? { usd: String(salePriceUsd) } : mapPrice(row),
+    regularPrice: salePriceUsd != null ? mapPrice(row) : undefined,
+    saleBadgeType: row.sale_badge_type || "percent",
+    external_url: row.external_url || undefined,
+    externalUrl: row.external_url || undefined,
     ctaType,
     fulfillmentMode: row.fulfillment_mode || undefined,
     digitalDeliveryType: row.digital_delivery_type || undefined,
@@ -156,6 +168,7 @@ const mapOffering = (row, section, sharedContent, reviewMap) => {
       : sortBy(row.payment_methods).map((entry) => entry.method),
     manualInstructions: sharedContent.manualInstructions,
     legalNotes: sharedContent.legalNotes,
+    checkoutNewsletterLabel: sharedContent.checkoutNewsletterLabel,
     closingNotes: sharedContent.closingNotes,
     detailsSections: detailsSections.length ? detailsSections : undefined,
     booking,
@@ -178,7 +191,9 @@ const buildCatalog = (sections, offerings, sharedContent, reviewMap) => {
         heroSubtitle: section.hero_subtitle || "",
         heroDescription: section.hero_description || section.description || "",
         heroImageUrl: section.hero_image_url || undefined,
-        heroCtaLabel: section.hero_cta_label || "Details here",
+        heroCtaLabel: section.hero_cta_label && section.hero_cta_label !== "Details here"
+          ? section.hero_cta_label
+          : "Browse offerings",
         heroCtaHref: section.hero_cta_href || `#${section.id}`,
         items: [],
       },
@@ -213,7 +228,7 @@ const buildCatalog = (sections, offerings, sharedContent, reviewMap) => {
 };
 
 const fetchCatalogFromSupabase = async () => {
-  const [sectionsRes, offeringsRes, sharedContentRes, reviewsRes] = await Promise.all([
+  const [sectionsRes, offeringsRes, sharedContentRes, reviewsRes, customerReviewsRes] = await Promise.all([
     supabase
       .from(sectionsTable)
       .select("id,title,description,cta_label,action_link,checkout_fallback_message,purchase_label,purchase_link,manual_support_label,manual_support_link,payment_methods,sort_order,is_active,hero_title,hero_subtitle,hero_description,hero_image_url,hero_cta_label,hero_cta_href")
@@ -234,6 +249,9 @@ const fetchCatalogFromSupabase = async () => {
           summary,
           long_description,
           price_usd,
+          sale_price_usd,
+          sale_badge_type,
+          external_url,
           cta_type,
           fulfillment_mode,
           digital_delivery_type,
@@ -264,15 +282,20 @@ const fetchCatalogFromSupabase = async () => {
       .order("sort_order", { ascending: true }),
     supabase
       .from(globalContentTable)
-      .select("manual_instructions,legal_notes,closing_notes,success_heading,success_quote,success_author")
+      .select("manual_instructions,legal_notes,closing_notes,newsletter_consent_label,success_heading,success_quote,success_author")
       .eq("id", 1)
       .maybeSingle(),
     supabase
       .from(reviewsTable)
-      .select("id,placement,offering_id,heading,quote,author,image_url,image_alt,sort_order,is_active")
+      .select("id,placement,offering_id,heading,quote,author,image_url,image_alt,rating,sort_order,is_active")
       .eq("is_active", true)
       .in("placement", ["buy", "global"])
       .order("sort_order", { ascending: true }),
+    fetchApprovedCustomerReviews().catch((error) => {
+      // The public review queue is optional until its SQL migration is applied.
+      if (["PGRST205", "42P01"].includes(error?.code)) return [];
+      throw error;
+    }),
   ]);
 
   if (sectionsRes.error) {
@@ -293,6 +316,7 @@ const fetchCatalogFromSupabase = async () => {
     manualInstructions: Array.isArray(sharedRow.manual_instructions) ? sharedRow.manual_instructions : [],
     legalNotes: Array.isArray(sharedRow.legal_notes) ? sharedRow.legal_notes : [],
     closingNotes: Array.isArray(sharedRow.closing_notes) ? sharedRow.closing_notes : [],
+    checkoutNewsletterLabel: sharedRow.newsletter_consent_label || "",
     successStory: sharedRow.success_quote
       ? {
           heading: sharedRow.success_heading || "Client result",
@@ -308,10 +332,19 @@ const fetchCatalogFromSupabase = async () => {
     ...(row.author ? { author: row.author } : {}),
     ...(row.image_url ? { imageUrl: row.image_url } : {}),
     ...(row.image_alt ? { imageAlt: row.image_alt } : {}),
+    ...(row.rating ? { rating: row.rating } : {}),
     offeringId: row.offering_id || null,
   }));
+  const mappedCustomerReviews = (customerReviewsRes || []).map((row) => ({
+    heading: "Customer review",
+    quote: row.review,
+    author: row.customer_name || "Customer",
+    rating: row.rating,
+    offeringId: row.offering_id,
+  }));
+  const allReviews = [...mappedReviews, ...mappedCustomerReviews];
   const reviewMap = {
-    byOffering: mappedReviews.reduce((acc, review) => {
+    byOffering: allReviews.reduce((acc, review) => {
       if (!review.offeringId) {
         return acc;
       }
@@ -322,12 +355,13 @@ const fetchCatalogFromSupabase = async () => {
         heading: review.heading,
         quote: review.quote,
         ...(review.author ? { author: review.author } : {}),
+        ...(review.rating ? { rating: review.rating } : {}),
         ...(review.imageUrl ? { imageUrl: review.imageUrl } : {}),
         ...(review.imageAlt ? { imageAlt: review.imageAlt } : {}),
       });
       return acc;
     }, {}),
-    sharedBuy: mappedReviews
+    sharedBuy: allReviews
       .filter((review) => !review.offeringId)
       .map((review) => ({
         heading: review.heading,

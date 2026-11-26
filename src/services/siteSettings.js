@@ -1,6 +1,14 @@
+import {
+  contrastRatio,
+  generateAccessiblePalette,
+  generateContrastingColorForBackgrounds,
+  normalizeHexColor,
+  relativeLuminance,
+} from "../utils/colorContrast.js";
+
 // Single source of truth for the default brand name.
 // In production this is overridden by the admin via `brand_full_title` in the DB.
-export const DEFAULT_BRAND_NAME = "High Frequencies 11";
+export const DEFAULT_BRAND_NAME = "Nehal Patel";
 
 export const defaultSiteSections = [
   {
@@ -14,7 +22,7 @@ export const defaultSiteSections = [
     heading: "Quantum manifestation coaching for visionaries ready to lead themselves.",
     description:
       "Hey love, I'm Nehal Patel. I help you manifest with integrity-honoring both the mystical and the practical. Together we create a sustainable, regulated, joyful path to your next level.",
-    primaryCtaLabel: "Details here",
+    primaryCtaLabel: "Explore offerings",
     primaryCtaHref: "#programs",
     secondaryCtaLabel: "Book a discovery call",
     secondaryCtaHref: "#contact",
@@ -87,7 +95,7 @@ export const defaultSiteSections = [
     navVisible: true,
     footerVisible: true,
     eyebrow: "The experience",
-    heading: `What makes ${DEFAULT_BRAND_NAME} different.`,
+    heading: "What makes this work different.",
     description:
       "These pillars define every session, program, and resource we create. You will be seen, supported, and stretched into your next evolution.",
     primaryCtaLabel: "",
@@ -112,7 +120,7 @@ export const defaultSiteSections = [
     navVisible: true,
     footerVisible: true,
     eyebrow: "Testimonials",
-    heading: `Words from the ${DEFAULT_BRAND_NAME} collective.`,
+    heading: "Words from clients.",
     description: "Real people. Real timelines collapsing. Real lives transforming.",
     primaryCtaLabel: "",
     primaryCtaHref: "",
@@ -235,9 +243,9 @@ export const defaultSiteSectionItems = [
   { key: "hero-proof-support", sectionKey: "hero", itemType: "card", title: "Devoted Support", description: "A coach, cheerleader, and mirror as you lead your divine mission.", label: "", href: "", icon: "", imageUrl: "", imageAlt: "", sortOrder: 2, enabled: true },
   { key: "about-metric-clients", sectionKey: "about", itemType: "metric", title: "1,000+", description: "souls supported through sessions, workshops, and digital communities", label: "", href: "", icon: "", imageUrl: "", imageAlt: "", sortOrder: 0, enabled: true },
   { key: "about-metric-years", sectionKey: "about", itemType: "metric", title: "8+ years", description: "of practical manifestation and mindset coaching experience", label: "", href: "", icon: "", imageUrl: "", imageAlt: "", sortOrder: 1, enabled: true },
-  { key: "about-metric-global", sectionKey: "about", itemType: "metric", title: "Global", description: `clients from 15 countries united by the ${DEFAULT_BRAND_NAME} movement`, label: "", href: "", icon: "", imageUrl: "", imageAlt: "", sortOrder: 2, enabled: true },
+  { key: "about-metric-global", sectionKey: "about", itemType: "metric", title: "Global", description: "clients from 15 countries supported by Nehal Patel", label: "", href: "", icon: "", imageUrl: "", imageAlt: "", sortOrder: 2, enabled: true },
   { key: "services-practice", sectionKey: "services", itemType: "card", title: "Somatic & Energetic Practices", description: "Breathwork, tapping, and body-led rituals that keep your nervous system anchored while you quantum leap.", label: "", href: "", icon: "sparkles", imageUrl: "", imageAlt: "", sortOrder: 0, enabled: true },
-  { key: "services-frameworks", sectionKey: "services", itemType: "card", title: "Manifestation Frameworks", description: `Signature ${DEFAULT_BRAND_NAME} methods that blend neuroscience with spiritual teachings for tangible shifts.`, label: "", href: "", icon: "layers", imageUrl: "", imageAlt: "", sortOrder: 1, enabled: true },
+  { key: "services-frameworks", sectionKey: "services", itemType: "card", title: "Manifestation Frameworks", description: "Signature methods that blend neuroscience with spiritual teachings for tangible shifts.", label: "", href: "", icon: "layers", imageUrl: "", imageAlt: "", sortOrder: 1, enabled: true },
   { key: "services-resources", sectionKey: "services", itemType: "card", title: "Lifetime-Ready Resources", description: "Journals, guided meditations, and replay libraries you can return to whenever you need a frequency boost.", label: "", href: "", icon: "library", imageUrl: "", imageAlt: "", sortOrder: 2, enabled: true },
   { key: "services-community", sectionKey: "services", itemType: "card", title: "Community & Accountability", description: "Monthly circles, private Voxer channels, and global members who are walking the same path by your side.", label: "", href: "", icon: "users", imageUrl: "", imageAlt: "", sortOrder: 3, enabled: true },
   { key: "resources-podcast", sectionKey: "resources", itemType: "link", title: `Podcast: ${DEFAULT_BRAND_NAME}`, description: "Weekly activations, channelled messages, and conversations about manifestation, mindset, and miracles.", label: "Listen on Spotify", href: "https://open.spotify.com", icon: "", imageUrl: "", imageAlt: "", sortOrder: 0, enabled: true },
@@ -279,8 +287,17 @@ export const defaultSiteLinks = [
 ];
 
 export const defaultSiteSettings = {
+  commentsEnabled: true,
+  currentOfferPopup: {
+    enabled: false,
+    title: "",
+    message: "",
+    ctaLabel: "Explore the offer",
+    ctaHref: "/buy",
+    imageUrl: "",
+  },
   brand: {
-    navTitle: "HF11",
+    navTitle: "NEHAL",
     fullTitle: DEFAULT_BRAND_NAME,
     footerTagline:
       "Manifestation mentorship, somatic practices, and community support for leaders building miraculous lives.",
@@ -289,11 +306,11 @@ export const defaultSiteSettings = {
     supportEmail: "support@example.com",
   },
   theme: {
-    primary: "#06b6d4",
-    primaryLight: "#67e8f9",
-    secondary: "#8b5cf6",
-    accent: "#ec4899",
-    dark: "#0f172a",
+    primary: "#c9975c",
+    primaryLight: "#754630",
+    secondary: "#756276",
+    accent: "#9a623d",
+    dark: "#f2e8d8",
   },
   profile: {
     imageUrl: "",
@@ -301,7 +318,7 @@ export const defaultSiteSettings = {
     roleLabel: "Manifestation Coach",
   },
   footer: {
-    introEyebrow: DEFAULT_BRAND_NAME,
+    introEyebrow: "Manifestation & spiritual guidance",
     introHeading: "A devotional storefront for manifestation, ritual, and private transformation.",
     statusLabel: "All frequencies aligned",
     termsLabel: "Terms of Service",
@@ -313,6 +330,9 @@ export const defaultSiteSettings = {
     privacyPolicyDocUrl: null,
     termsOfServiceDocUrl: null,
     cookiePolicyDocUrl: null,
+    privacyPolicyContent: "",
+    termsOfServiceContent: "",
+    cookiePolicyContent: "",
   },
   faqs: [
     { question: "What is the purpose of this website?", answer: "This website serves as a portal to explore and purchase specialized offerings delivered directly to you. Our focus is on providing high-quality digital content and experiences." },
@@ -332,6 +352,14 @@ const normalizeString = (value, fallback = "") => {
   return next || fallback;
 };
 
+const normalizeThemeHex = (value, fallback) => {
+  try {
+    return normalizeHexColor(value);
+  } catch {
+    return fallback;
+  }
+};
+
 const normalizeSectionRow = (row = {}, fallback) => ({
   id: fallback.id,
   label: normalizeString(row.label, fallback.label),
@@ -342,7 +370,9 @@ const normalizeSectionRow = (row = {}, fallback) => ({
   eyebrow: normalizeString(row.eyebrow, fallback.eyebrow),
   heading: normalizeString(row.heading, fallback.heading),
   description: normalizeString(row.description, fallback.description),
-  primaryCtaLabel: normalizeString(row.primary_cta_label, fallback.primaryCtaLabel),
+  primaryCtaLabel: normalizeString(row.primary_cta_label, fallback.primaryCtaLabel) === "Details here"
+    ? fallback.primaryCtaLabel
+    : normalizeString(row.primary_cta_label, fallback.primaryCtaLabel),
   primaryCtaHref: normalizeString(row.primary_cta_href, fallback.primaryCtaHref),
   secondaryCtaLabel: normalizeString(row.secondary_cta_label, fallback.secondaryCtaLabel),
   secondaryCtaHref: normalizeString(row.secondary_cta_href, fallback.secondaryCtaHref),
@@ -408,6 +438,15 @@ export const normalizeSiteSettingsFromRows = ({ global = {}, sections = [], sect
   ].sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
 
   return {
+    commentsEnabled: global.comments_enabled !== false,
+    currentOfferPopup: {
+      enabled: global.current_offer_popup_enabled === true,
+      title: normalizeString(global.current_offer_popup_title),
+      message: normalizeString(global.current_offer_popup_message),
+      ctaLabel: normalizeString(global.current_offer_popup_cta_label, "Explore the offer"),
+      ctaHref: normalizeString(global.current_offer_popup_cta_href, "/buy"),
+      imageUrl: normalizeString(global.current_offer_popup_image_url),
+    },
     brand: {
       navTitle: normalizeString(global.brand_nav_title, defaultSiteSettings.brand.navTitle),
       fullTitle: normalizeString(global.brand_full_title, defaultSiteSettings.brand.fullTitle),
@@ -417,11 +456,11 @@ export const normalizeSiteSettingsFromRows = ({ global = {}, sections = [], sect
       supportEmail: normalizeString(global.brand_support_email, defaultSiteSettings.brand.supportEmail),
     },
     theme: {
-      primary: normalizeString(global.theme_primary, defaultSiteSettings.theme.primary),
-      primaryLight: normalizeString(global.theme_primary_light, defaultSiteSettings.theme.primaryLight),
-      secondary: normalizeString(global.theme_secondary, defaultSiteSettings.theme.secondary),
-      accent: normalizeString(global.theme_accent, defaultSiteSettings.theme.accent),
-      dark: normalizeString(global.theme_dark, defaultSiteSettings.theme.dark),
+      primary: normalizeThemeHex(global.theme_primary, defaultSiteSettings.theme.primary),
+      primaryLight: normalizeThemeHex(global.theme_primary_light, defaultSiteSettings.theme.primaryLight),
+      secondary: normalizeThemeHex(global.theme_secondary, defaultSiteSettings.theme.secondary),
+      accent: normalizeThemeHex(global.theme_accent, defaultSiteSettings.theme.accent),
+      dark: normalizeThemeHex(global.theme_dark, defaultSiteSettings.theme.dark),
     },
     profile: {
       imageUrl: normalizeString(global.profile_image_url, defaultSiteSettings.profile.imageUrl),
@@ -441,6 +480,9 @@ export const normalizeSiteSettingsFromRows = ({ global = {}, sections = [], sect
       privacyPolicyDocUrl: normalizeString(global.legal_privacy_policy_doc_url, defaultSiteSettings.legal.privacyPolicyDocUrl),
       termsOfServiceDocUrl: normalizeString(global.legal_terms_of_service_doc_url, defaultSiteSettings.legal.termsOfServiceDocUrl),
       cookiePolicyDocUrl: normalizeString(global.legal_cookie_policy_doc_url, defaultSiteSettings.legal.cookiePolicyDocUrl),
+      privacyPolicyContent: normalizeString(global.legal_privacy_policy_content, defaultSiteSettings.legal.privacyPolicyContent),
+      termsOfServiceContent: normalizeString(global.legal_terms_of_service_content, defaultSiteSettings.legal.termsOfServiceContent),
+      cookiePolicyContent: normalizeString(global.legal_cookie_policy_content, defaultSiteSettings.legal.cookiePolicyContent),
     },
     faqs: Array.isArray(global.faqs) ? global.faqs : defaultSiteSettings.faqs,
     sections: normalizedSections,
@@ -449,10 +491,79 @@ export const normalizeSiteSettingsFromRows = ({ global = {}, sections = [], sect
   };
 };
 
-export const siteThemeCssVariables = (theme = defaultSiteSettings.theme) => ({
-  "--site-brand-primary": theme.primary,
-  "--site-brand-primary-light": theme.primaryLight,
-  "--site-brand-secondary": theme.secondary,
-  "--site-brand-accent": theme.accent,
-  "--site-brand-dark": theme.dark,
-});
+export const siteThemeCssVariables = (theme = defaultSiteSettings.theme) => {
+  const mixColors = (foreground, background, foregroundPercent) => {
+    const channels = (color) => {
+      const hex = color.replace(/^#/, "");
+      return hex.length === 3
+        ? [...hex].map((channel) => Number.parseInt(channel.repeat(2), 16))
+        : hex.match(/.{2}/g).map((channel) => Number.parseInt(channel, 16));
+    };
+    const foregroundChannels = channels(foreground);
+    const backgroundChannels = channels(background);
+    return `#${foregroundChannels.map((channel, index) => Math.round(channel * foregroundPercent + backgroundChannels[index] * (1 - foregroundPercent)).toString(16).padStart(2, "0")).join("")}`;
+  };
+  const mixWithWhite = (color, colorPercent) => mixColors(color, "#ffffff", colorPercent);
+  const normalizedTheme = Object.fromEntries(
+    Object.entries(defaultSiteSettings.theme).map(([key, fallback]) => [
+      key,
+      normalizeThemeHex(theme?.[key], fallback),
+    ]),
+  );
+  const canvas = normalizedTheme.dark;
+  const canvasLuminance = relativeLuminance(canvas);
+  const primaryPalette = generateAccessiblePalette(canvas, normalizedTheme.primary);
+  const primaryLightPalette = generateAccessiblePalette(canvas, normalizedTheme.primaryLight);
+  const secondaryPalette = generateAccessiblePalette(canvas, normalizedTheme.secondary);
+  const accentPalette = generateAccessiblePalette(canvas, normalizedTheme.accent);
+  const text = primaryPalette.foreground;
+  const preferredSurfaceCanvasPercent = canvasLuminance > 0.42 ? 0.68 : 0.88;
+  let surface = mixWithWhite(canvas, preferredSurfaceCanvasPercent);
+  if (contrastRatio(text, surface) < 4.5) {
+    let failingCanvasPercent = preferredSurfaceCanvasPercent;
+    let passingCanvasPercent = 1;
+    for (let iteration = 0; iteration < 24; iteration += 1) {
+      const candidatePercent = (failingCanvasPercent + passingCanvasPercent) / 2;
+      const candidate = mixWithWhite(canvas, candidatePercent);
+      if (contrastRatio(text, candidate) >= 4.5) {
+        passingCanvasPercent = candidatePercent;
+      } else {
+        failingCanvasPercent = candidatePercent;
+      }
+    }
+    surface = mixWithWhite(canvas, passingCanvasPercent);
+  }
+  const mutedText = generateContrastingColorForBackgrounds(
+    [canvas, surface],
+    mixColors(text, canvas, 0.72),
+  );
+  const border = mixColors(text, surface, 0.55);
+  const accessibleBrandText = (color) => {
+    try {
+      return generateContrastingColorForBackgrounds([canvas, surface], color);
+    } catch {
+      return text;
+    }
+  };
+
+  return {
+    "--site-background": canvas,
+    "--site-surface": surface,
+    "--site-text": text,
+    "--site-text-muted": mutedText,
+    "--site-border": border,
+    "--site-color-scheme": canvasLuminance > 0.42 ? "light" : "dark",
+    "--site-brand-primary": primaryPalette.accent,
+    "--site-brand-primary-text": accessibleBrandText(primaryPalette.accent),
+    "--site-on-primary": primaryPalette.accentForeground,
+    "--site-brand-primary-light": primaryLightPalette.accent,
+    "--site-brand-primary-light-text": accessibleBrandText(primaryLightPalette.accent),
+    "--site-on-primary-light": primaryLightPalette.accentForeground,
+    "--site-brand-secondary": secondaryPalette.accent,
+    "--site-brand-secondary-text": accessibleBrandText(secondaryPalette.accent),
+    "--site-on-secondary": secondaryPalette.accentForeground,
+    "--site-brand-accent": accentPalette.accent,
+    "--site-brand-accent-text": accessibleBrandText(accentPalette.accent),
+    "--site-on-accent": accentPalette.accentForeground,
+  };
+};

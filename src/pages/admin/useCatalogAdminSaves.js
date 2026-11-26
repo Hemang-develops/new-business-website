@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../../supabase-client";
+import { parseUsdAmount, parseUsdPrice } from "../../services/pricing";
 import {
   defaultCalcomHostId,
   checkoutConfigsTable,
@@ -17,11 +18,6 @@ import {
   siteSectionsTable,
   slugify,
 } from "./catalogAdminHelpers";
-
-const parseUsdPrice = (value) => {
-  const numeric = Number(String(value || "").replace(/[^0-9.]/g, ""));
-  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
-};
 
 const formatUsdAmount = (amount) =>
   new Intl.NumberFormat("en-US", {
@@ -75,6 +71,22 @@ const persistCheckoutConfig = async ({ id, title, priceUsd, enabled }) => {
   return config;
 };
 
+const getSalePrice = (regularPrice, discountValue, discountType) => {
+  const raw = String(discountValue || "").trim();
+  if (!raw) return null;
+  const discount = parseUsdAmount(raw);
+  if (discount == null) {
+    throw new Error("Enter a discount with up to two decimal places.");
+  }
+  const salePrice = discountType === "amount"
+    ? Math.round((regularPrice - discount) * 100) / 100
+    : Math.round((regularPrice * (1 - discount / 100)) * 100) / 100;
+  if (!Number.isFinite(discount) || discount <= 0 || salePrice <= 0 || salePrice >= regularPrice || (discountType !== "amount" && discount >= 100)) {
+    throw new Error("Discount must leave a sale price above $0 and below the regular price.");
+  }
+  return salePrice;
+};
+
 export default function useCatalogAdminSaves({
   editor,
   courses,
@@ -108,6 +120,8 @@ export default function useCatalogAdminSaves({
   const [isDeletingOffering, setIsDeletingOffering] = useState(false);
   const [isSavingGlobal, setIsSavingGlobal] = useState(false);
   const [isSavingSite, setIsSavingSite] = useState(false);
+  const [isSavingFaqs, setIsSavingFaqs] = useState(false);
+  const [isSavingCommentsEnabled, setIsSavingCommentsEnabled] = useState(false);
   const [isSavingReviews, setIsSavingReviews] = useState(false);
   const [isCreatingSection, setIsCreatingSection] = useState(false);
   const [isCreatingOffering, setIsCreatingOffering] = useState(false);
@@ -137,21 +151,27 @@ export default function useCatalogAdminSaves({
     setIsSavingOffering(true);
     setStatus({ type: "idle", message: "" });
     try {
+      const hasExternalUrl = Boolean(String(editor.external_url || "").trim());
+      const rawPrice = String(editor.price_usd || "").trim();
+      const isFreeProduct = !hasExternalUrl && (!rawPrice || parseUsdAmount(rawPrice) === 0 || rawPrice.toLowerCase() === "free");
       const ctaType = editor.cta_type === "booking" ? "booking" : "checkout";
       const fulfillmentMode = editor.fulfillment_mode || "digital";
-      const bookingEnabled = ctaType === "booking";
-      const checkoutEnabled = ctaType === "checkout" || bookingEnabled;
+      const bookingEnabled = !hasExternalUrl && ctaType === "booking";
+      const checkoutEnabled = !hasExternalUrl && !isFreeProduct && (ctaType === "checkout" || bookingEnabled);
       const priceUsd = parseUsdPrice(editor.price_usd);
       const shouldPublish = Boolean(publishVersion);
-      if (priceUsd == null) {
-        setStatus({ type: "error", message: "Add a USD price before saving a paid product." });
+      if (!hasExternalUrl && !isFreeProduct && priceUsd == null) {
+        setStatus({ type: "error", message: "Add a USD price, enter 0 for a free product, or provide an external URL." });
         return false;
       }
-      if (!["digital", "booking", "reading"].includes(fulfillmentMode)) {
+      const salePriceUsd = !hasExternalUrl && !isFreeProduct && priceUsd != null
+        ? getSalePrice(priceUsd, editor.sale_discount_value, editor.sale_badge_type)
+        : null;
+      if (!hasExternalUrl && !["digital", "booking", "reading"].includes(fulfillmentMode)) {
         setStatus({ type: "error", message: "Choose a fulfillment mode before saving the product." });
         return false;
       }
-      if (shouldPublish && fulfillmentMode === "digital") {
+      if (!hasExternalUrl && !isFreeProduct && shouldPublish && fulfillmentMode === "digital") {
         if (editor.digital_delivery_type === "course") {
           if (!courses.some((course) => course.offering_id === editor.id && course.is_active)) {
             setStatus({ type: "error", message: "Link an active course before publishing this digital product." });
@@ -162,7 +182,7 @@ export default function useCatalogAdminSaves({
           return false;
         }
       }
-      if (shouldPublish && fulfillmentMode === "reading" && !String(editor.reading_email_body || "").trim()) {
+      if (!hasExternalUrl && !isFreeProduct && shouldPublish && fulfillmentMode === "reading" && !String(editor.reading_email_body || "").trim()) {
         setStatus({ type: "error", message: "Add the reading email body before publishing this reading product." });
         return false;
       }
@@ -178,7 +198,10 @@ export default function useCatalogAdminSaves({
         subtitle: editor.subtitle || null,
         summary: editor.summary || null,
         long_description: editor.long_description || null,
-        price_usd: editor.price_usd || null,
+        price_usd: isFreeProduct ? "0" : (priceUsd == null ? null : String(priceUsd)),
+        sale_price_usd: salePriceUsd,
+        sale_badge_type: salePriceUsd == null ? null : (editor.sale_badge_type === "amount" ? "amount" : "percent"),
+        external_url: editor.external_url ? String(editor.external_url).trim() : null,
         cta_type: ctaType,
         fulfillment_mode: fulfillmentMode,
         digital_delivery_type: fulfillmentMode === "digital" ? editor.digital_delivery_type || "download" : null,
@@ -210,7 +233,7 @@ export default function useCatalogAdminSaves({
       await persistCheckoutConfig({
         id: editor.id,
         title: editor.title || "",
-        priceUsd,
+        priceUsd: salePriceUsd ?? priceUsd,
         enabled: checkoutEnabled,
       });
 
@@ -426,15 +449,21 @@ export default function useCatalogAdminSaves({
       }
 
       const scopedOfferings = offerings.filter((entry) => entry.section_id === targetSectionId);
+      const hasExternalUrl = Boolean(String(newOffering.external_url || "").trim());
+      const rawPrice = String(newOffering.price_usd || "").trim();
+      const isFreeProduct = !hasExternalUrl && (!rawPrice || parseUsdAmount(rawPrice) === 0 || rawPrice.toLowerCase() === "free");
       const ctaType = newOffering.cta_type === "booking" ? "booking" : "checkout";
       const fulfillmentMode = newOffering.fulfillment_mode || "digital";
-      const bookingEnabled = ctaType === "booking";
-      const checkoutEnabled = ctaType === "checkout" || bookingEnabled;
+      const bookingEnabled = !hasExternalUrl && ctaType === "booking";
+      const checkoutEnabled = !hasExternalUrl && !isFreeProduct && (ctaType === "checkout" || bookingEnabled);
       const priceUsd = parseUsdPrice(newOffering.price_usd);
-      if (priceUsd == null) {
-        setStatus({ type: "error", message: "Add a USD price before creating a paid product." });
+      if (!hasExternalUrl && !isFreeProduct && priceUsd == null) {
+        setStatus({ type: "error", message: "Add a USD price, enter 0 for a free product, or provide an external URL." });
         return false;
       }
+      const salePriceUsd = !hasExternalUrl && !isFreeProduct && priceUsd != null
+        ? getSalePrice(priceUsd, newOffering.sale_discount_value, newOffering.sale_badge_type)
+        : null;
 
       const payload = {
         id: nextId,
@@ -445,7 +474,10 @@ export default function useCatalogAdminSaves({
         subtitle: newOffering.subtitle?.trim() || null,
         summary: newOffering.summary || null,
         long_description: newOffering.long_description || null,
-        price_usd: newOffering.price_usd || null,
+        price_usd: isFreeProduct ? "0" : (priceUsd == null ? null : String(priceUsd)),
+        sale_price_usd: salePriceUsd,
+        sale_badge_type: salePriceUsd == null ? null : (newOffering.sale_badge_type === "amount" ? "amount" : "percent"),
+        external_url: newOffering.external_url ? String(newOffering.external_url).trim() : null,
         cta_type: ctaType,
         fulfillment_mode: fulfillmentMode,
         digital_delivery_type: fulfillmentMode === "digital" ? newOffering.digital_delivery_type || "download" : null,
@@ -477,7 +509,7 @@ export default function useCatalogAdminSaves({
       await persistCheckoutConfig({
         id: payload.id,
         title: payload.title,
-        priceUsd,
+        priceUsd: salePriceUsd ?? priceUsd,
         enabled: checkoutEnabled,
       });
 
@@ -610,6 +642,7 @@ export default function useCatalogAdminSaves({
         manual_instructions: fromLines(globalEditor.manualInstructionsText),
         legal_notes: fromLines(globalEditor.legalNotesText),
         closing_notes: fromLines(globalEditor.closingNotesText),
+        newsletter_consent_label: globalEditor.newsletterConsentLabel.trim(),
       };
 
       const { error: sharedContentError } = await supabase.from(globalContentTable).upsert(sharedContentPayload);
@@ -671,6 +704,25 @@ export default function useCatalogAdminSaves({
         supabase.from(themeSettingsTable).upsert(themePayload),
         supabase.from(footerSettingsTable).upsert(footerPayload),
         supabase.from(faqSettingsTable).upsert(faqPayload),
+        supabase
+          .from(globalContentTable)
+          .update({
+            theme_primary: themePayload.primary_color,
+            theme_primary_light: themePayload.primary_light_color,
+            theme_secondary: themePayload.secondary_color,
+            theme_accent: themePayload.accent_color,
+            theme_dark: themePayload.dark_color,
+            brand_nav_title: brandPayload.nav_title,
+            brand_full_title: brandPayload.full_title,
+            brand_footer_tagline: brandPayload.footer_tagline,
+            brand_shop_label: brandPayload.shop_label,
+            brand_shop_href: brandPayload.shop_href,
+            brand_support_email: brandPayload.support_email,
+            profile_image_url: brandPayload.profile_image_url,
+            profile_image_alt: brandPayload.profile_image_alt,
+            profile_role_label: brandPayload.profile_role_label,
+          })
+          .eq("id", 1),
       ]);
 
       assertNoError(brandError);
@@ -755,6 +807,44 @@ export default function useCatalogAdminSaves({
     }
   };
 
+  const handleSaveFaqs = async () => {
+    setIsSavingFaqs(true);
+    setStatus({ type: "idle", message: "" });
+    try {
+      const { error } = await supabase.from(faqSettingsTable).upsert({
+        id: 1,
+        faqs: Array.isArray(siteSettingsEditor.faqs) ? siteSettingsEditor.faqs : [],
+      });
+      assertNoError(error);
+      await refreshSettings({ throwOnError: true });
+      setStatus({ type: "success", message: "FAQs saved successfully." });
+    } catch (error) {
+      setStatus({ type: "error", message: error?.message || "Unable to save FAQs." });
+    } finally {
+      setIsSavingFaqs(false);
+    }
+  };
+
+  const handleSaveCommentsEnabled = async (enabled) => {
+    setIsSavingCommentsEnabled(true);
+    setStatus({ type: "idle", message: "" });
+    try {
+      const { error } = await supabase
+        .from(globalContentTable)
+        .update({ comments_enabled: Boolean(enabled) })
+        .eq("id", 1)
+        .select("id")
+        .single();
+      assertNoError(error);
+      await refreshSettings({ throwOnError: true });
+      setStatus({ type: "success", message: `Public comments ${enabled ? "enabled" : "disabled"}.` });
+    } catch (error) {
+      setStatus({ type: "error", message: error?.message || "Unable to update comment settings." });
+    } finally {
+      setIsSavingCommentsEnabled(false);
+    }
+  };
+
   const persistReviews = async (normalizedRows) => {
     setIsSavingReviews(true);
     setStatus({ type: "idle", message: "" });
@@ -774,7 +864,7 @@ export default function useCatalogAdminSaves({
         const { data: insertedRows, error: insertError } = await supabase
           .from(reviewsTable)
           .insert(rowsForInsert)
-          .select("id,placement,offering_id,heading,quote,author,image_url,image_alt,sort_order,is_active");
+          .select("id,placement,offering_id,heading,quote,author,image_url,image_alt,rating,sort_order,is_active");
         if (insertError) {
           throw insertError;
         }
@@ -822,6 +912,7 @@ export default function useCatalogAdminSaves({
         author: (entry.author || "").trim(),
         image_url: (entry.image_url || "").trim() || null,
         image_alt: (entry.image_alt || "").trim() || null,
+        rating: Number(entry.rating) || null,
         sort_order: index,
         is_active: Boolean(entry.is_active),
       }));
@@ -873,12 +964,16 @@ export default function useCatalogAdminSaves({
     handleSaveOffering,
     handleSaveReviews,
     handleSaveSection,
+    handleSaveFaqs,
+    handleSaveCommentsEnabled,
     handleSaveSiteSettings,
     handleTogglePublishOffering,
     isCreatingOffering,
     isCreatingSection,
     isDeletingOffering,
     isSavingGlobal,
+    isSavingFaqs,
+    isSavingCommentsEnabled,
     isSavingOffering,
     isSavingReviews,
     isSavingSection,

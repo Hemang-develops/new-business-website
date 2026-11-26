@@ -8,6 +8,66 @@ const dispatchFunctionName = import.meta.env.VITE_SUPABASE_NEWSLETTER_FUNCTION |
 const unsubscribeFunctionName = import.meta.env.VITE_SUPABASE_NEWSLETTER_UNSUBSCRIBE_FUNCTION || "newsletter-unsubscribe";
 
 const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const parseNewsletterEmails = (sourceText) => {
+  const foundEmails = String(sourceText || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+  const uniqueEmails = [...new Set(foundEmails.map(normalizeEmail).filter((email) => EMAIL_PATTERN.test(email)))];
+  return {
+    emails: uniqueEmails,
+    duplicates: foundEmails.length - uniqueEmails.length,
+  };
+};
+
+export const importNewsletterEmails = async (emails) => {
+  const normalizedEmails = [...new Set((emails || []).map(normalizeEmail).filter((email) => EMAIL_PATTERN.test(email)))];
+  let imported = 0;
+  let alreadyPresent = 0;
+  let suppressed = 0;
+  const batchSize = 100;
+
+  for (let offset = 0; offset < normalizedEmails.length; offset += batchSize) {
+    const batch = normalizedEmails.slice(offset, offset + batchSize);
+    const [existingResult, suppressionsResult] = await Promise.all([
+      supabase.from(subscriptionsTable).select("normalized_email").in("normalized_email", batch),
+      supabase.from(suppressionsTable).select("normalized_email").in("normalized_email", batch),
+    ]);
+    if (existingResult.error) throw existingResult.error;
+    if (suppressionsResult.error) throw suppressionsResult.error;
+
+    const existing = new Set((existingResult.data || []).map((row) => normalizeEmail(row.normalized_email)));
+    const suppressedEmails = new Set((suppressionsResult.data || []).map((row) => normalizeEmail(row.normalized_email)));
+    const rows = batch.filter((email) => {
+      if (suppressedEmails.has(email)) {
+        suppressed += 1;
+        return false;
+      }
+      if (existing.has(email)) {
+        alreadyPresent += 1;
+        return false;
+      }
+      return true;
+    }).map((email) => ({
+      email,
+      normalized_email: email,
+      source: "admin_import",
+      metadata: { imported_by_admin: true, consent_confirmed: true },
+      status: "subscribed",
+      is_confirmed: true,
+      confirmed_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }));
+
+    if (rows.length) {
+      const { data, error } = await supabase.from(subscriptionsTable).insert(rows).select("id");
+      if (error) throw error;
+      imported += data?.length || 0;
+    }
+  }
+
+  return { imported, alreadyPresent, suppressed, total: normalizedEmails.length };
+};
 
 export const isDuplicateNewsletterSubscriptionError = (error) =>
   error?.code === "23505" &&
@@ -48,14 +108,14 @@ export const addNewsletterSubscription = async ({ email, source = "newsletter_se
   return data;
 };
 
-export const unsubscribeNewsletterEmail = async (email, token = null) => {
-  const normalizedEmail = normalizeEmail(email);
-  if (!normalizedEmail) {
-    throw new Error("Please enter a valid email address.");
+export const unsubscribeNewsletterEmail = async (token) => {
+  const normalizedToken = String(token || "").trim();
+  if (!normalizedToken) {
+    throw new Error("A valid unsubscribe token is required.");
   }
 
   const { data, error } = await supabase.functions.invoke(unsubscribeFunctionName, {
-    body: JSON.stringify({ email: normalizedEmail, token, action: "confirm" }),
+    body: JSON.stringify({ token: normalizedToken, action: "confirm" }),
   });
   if (error) {
     throw new Error(data?.error || error.message || "Unable to process unsubscribe request.");

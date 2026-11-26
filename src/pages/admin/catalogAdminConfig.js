@@ -7,14 +7,14 @@ export const offeringModeMeta = {
   checkout: {
     label: "Checkout",
     description: "Visitors pay inside your storefront before fulfillment begins.",
-    badgeClass: "border-amber-300/30 bg-amber-300/10 text-amber-100",
-    accentClass: "text-amber-200",
+    badgeClass: "border-[var(--site-brand-accent)]/30 bg-[var(--site-brand-accent)]/10 text-[var(--site-brand-accent-text)]",
+    accentClass: "text-[var(--site-brand-accent-text)]",
   },
   booking: {
     label: "Booking",
     description: "Visitors pay first, then unlock the Google Meet booking step.",
-    badgeClass: "border-teal-300/30 bg-teal-300/10 text-teal-100",
-    accentClass: "text-teal-200",
+    badgeClass: "border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]",
+    accentClass: "text-[var(--site-brand-primary-text)]",
   },
 };
 
@@ -103,13 +103,13 @@ export const themeFieldMeta = [
   { key: "primaryLight", label: "Primary light", hint: "Hover states and soft glow" },
   { key: "secondary", label: "Secondary", hint: "Gradients and supporting color" },
   { key: "accent", label: "Accent", hint: "Highlights and contrast moments" },
-  { key: "dark", label: "Dark background", hint: "Base canvas tone" },
+  { key: "dark", label: "Canvas", hint: "Base background tone" },
 ];
 
 export const themePresets = [
   {
-    label: "Default Theme",
-    theme: { primary: "#06b6d4", primaryLight: "#67e8f9", secondary: "#8b5cf6", accent: "#ec4899", dark: "#0f172a" },
+    label: "Warm",
+    theme: { primary: "#c9975c", primaryLight: "#754630", secondary: "#756276", accent: "#9a623d", dark: "#f2e8d8" },
   },
   {
     label: "Ocean Ritual",
@@ -135,6 +135,7 @@ export const createEmptyReview = () => ({
   author: "",
   image_url: "",
   image_alt: "",
+  rating: null,
   sort_order: 0,
   is_active: true,
 });

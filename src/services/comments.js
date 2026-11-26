@@ -18,13 +18,50 @@ export async function fetchComments({ pageType, pageId, moduleId = null, limit =
 }
 
 export async function createComment(payload) {
-  const { data, error } = await supabase.from("comments").insert([payload]).select().single();
+  const { data, error } = await supabase
+    .from("comments")
+    .insert([{ ...payload, is_visible: false }]);
   if (error) throw error;
-  return data;
+  return true;
 }
 
 export async function updateComment(id, patch) {
-  const { data, error } = await supabase.from("comments").update(patch).eq("id", id).select().single();
+  const { data, error } = await supabase
+    .from("comments")
+    .update({ ...patch, is_visible: false })
+    .eq("id", id);
+  if (error) throw error;
+  return true;
+}
+
+export async function fetchCommentsForModeration() {
+  const [commentsResult, reportsResult] = await Promise.all([
+    supabase.from("comments").select("*").order("created_at", { ascending: false }),
+    supabase.from("comments_reports").select("id,comment_id,reason,created_at").order("created_at", { ascending: false }),
+  ]);
+  if (commentsResult.error) throw commentsResult.error;
+  if (reportsResult.error) throw reportsResult.error;
+
+  const reportsByCommentId = new Map();
+  for (const report of reportsResult.data || []) {
+    const reports = reportsByCommentId.get(report.comment_id) || [];
+    reports.push(report);
+    reportsByCommentId.set(report.comment_id, reports);
+  }
+
+  return (commentsResult.data || []).map((comment) => ({
+    ...comment,
+    reports: reportsByCommentId.get(comment.id) || [],
+  }));
+}
+
+export async function setCommentVisibility(id, isVisible) {
+  const { data, error } = await supabase
+    .from("comments")
+    .update({ is_visible: isVisible })
+    .eq("id", id)
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }
