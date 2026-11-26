@@ -100,7 +100,7 @@ Deno.serve(async (request) => {
         .maybeSingle(),
       supabase
         .from("storefront_course_modules")
-        .select("id,title,description,sort_order")
+        .select("id,parent_module_id,title,description,sort_order")
         .eq("course_id", access.course_id)
         .eq("is_active", true)
         .order("sort_order", { ascending: true }),
