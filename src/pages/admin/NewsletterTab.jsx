@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Mail, Send, Calendar, Users, CheckCircle2, Clock, Eye, Image, Link as LinkIcon, Plus, Quote, RefreshCcw, Trash2, Type, X, Paperclip, Upload } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { fetchAudienceCounts, fetchAvailableCourses, fetchCourseBuyerCounts, fetchAvailableOfferings, fetchOfferingLeadCounts, fetchBroadcastHistory, createNewsletterBroadcast, dispatchNewsletterBroadcast, fetchNewsletterRecipients, retryNewsletterBroadcast } from "../../services/newsletter";
+import { fetchAudienceCounts, fetchAvailableCourses, fetchCourseBuyerCounts, fetchAvailableOfferings, fetchOfferingLeadCounts, fetchBroadcastHistory, createNewsletterBroadcast, dispatchNewsletterBroadcast, fetchNewsletterRecipients } from "../../services/newsletter";
 import { SimpleEditor } from "../../components/tiptap-templates/simple/simple-editor";
 import { supabase } from "../../supabase-client";
 import ImageUploader from "../../components/ui/ImageUploader";
@@ -427,8 +427,7 @@ const NewsletterTab = () => {
   const handleRetry = async (broadcast) => {
     setIsLoading(true);
     try {
-      const retryBroadcast = await retryNewsletterBroadcast({ broadcast, createdBy: user?.id || null });
-      const dispatchResponse = await dispatchNewsletterBroadcast({ broadcastId: retryBroadcast.id });
+      const dispatchResponse = await dispatchNewsletterBroadcast({ broadcastId: broadcast.id });
       toast.success(`Retry sent to ${dispatchResponse?.sent ?? dispatchResponse?.recipients ?? "your audience"} recipients.`);
       fetchHistory();
     } catch (error) {

@@ -340,27 +340,6 @@ export const fetchNewsletterRecipients = async ({ broadcastId }) => {
   return data || [];
 };
 
-export const retryNewsletterBroadcast = async ({ broadcast, createdBy = null }) => {
-  if (!broadcast?.id) {
-    throw new Error("Missing broadcast to retry.");
-  }
-
-  return createNewsletterBroadcast({
-    subject: broadcast.subject,
-    body: broadcast.body,
-    audience: broadcast.audience,
-    audienceSegment: broadcast.audience_segment,
-    bodyBlocks: broadcast.body_blocks || [],
-    templateKey: broadcast.template_key || "weekly_letter",
-    templateLabel: broadcast.template_label || null,
-    previewText: broadcast.preview_text || "",
-    attachments: broadcast.attachments || [],
-    scheduledAt: new Date().toISOString(),
-    createdBy,
-    retryOf: broadcast.id,
-  });
-};
-
 export const fetchNewsletterSubscribers = async ({ status = "subscribed", limit = 100, offset = 0 } = {}) => {
   const { data, error } = await supabase
     .from(subscriptionsTable)
@@ -390,6 +369,5 @@ export default {
   createNewsletterBroadcast,
   dispatchNewsletterBroadcast,
   fetchNewsletterRecipients,
-  retryNewsletterBroadcast,
   fetchNewsletterSubscribers,
 };
