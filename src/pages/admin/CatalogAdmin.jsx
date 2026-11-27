@@ -7,7 +7,6 @@ import { useAuth } from "../../context/AuthContext";
 import { applyThemeVariables, useSiteSettings } from "../../context/SiteSettingsContext";
 import { useToast } from "../../context/ToastContext";
 import { supabase } from "../../supabase-client";
-import { parseUsdAmount } from "../../services/pricing";
 import { Skeleton } from "../../components/ui/skeleton";
 import { useGsapPulse } from "../../hooks/useGsapMotion";
 import { defaultSiteSettings, normalizeSiteSettingsFromRows } from "../../services/siteSettings";
@@ -543,16 +542,8 @@ const CatalogAdmin = () => {
       setEditor(null);
       return;
     }
-    const regularPrice = parseUsdAmount(selected.price_usd);
-    const salePrice = parseUsdAmount(selected.sale_price_usd);
     setEditor({
       ...selected,
-      sale_discount_value: selected.sale_price_usd && regularPrice > 0
-        ? selected.sale_badge_type === "amount"
-          ? Number((regularPrice - salePrice).toFixed(2))
-          : Number((((regularPrice - salePrice) / regularPrice) * 100).toFixed(2))
-        : "",
-      sale_badge_type: selected.sale_badge_type || "percent",
       cta_type: selected.cta_type === "booking" ? "booking" : "checkout",
       fulfillment_mode: selected.fulfillment_mode || (selected.booking_enabled ? "booking" : "digital"),
       digital_delivery_type: selected.digital_delivery_type || "download",
