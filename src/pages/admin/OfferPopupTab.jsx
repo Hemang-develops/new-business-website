@@ -43,10 +43,7 @@ const OfferPopupTab = () => {
   const updatePopup = (key, value) => setPopup((previous) => ({ ...previous, [key]: value }));
 
   const handleImagePick = async (file, uploadError) => {
-    if (uploadError) {
-      toast.error(uploadError.message);
-      return;
-    }
+    if (uploadError) return toast.error(uploadError.message);
     if (!file) return;
     setIsUploadingImage(true);
     try {
