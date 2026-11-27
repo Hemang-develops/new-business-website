@@ -144,6 +144,10 @@ begin
 end;
 $$;
 
+-- These SECURITY DEFINER provisioning routines are for trusted SQL operators only.
+revoke execute on function public.sync_storefront_admin_principals_from_legacy() from public, anon, authenticated, service_role;
+revoke execute on function public.add_storefront_admin_principal(text) from public, anon, authenticated, service_role;
+
 create or replace function public.is_storefront_admin_email(target_email text)
 returns boolean
 language plpgsql

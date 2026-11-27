@@ -46,6 +46,29 @@ Deno.serve(async (request) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false },
     });
+    const clientIp = request.headers.get("cf-connecting-ip")?.trim();
+    if (!clientIp) {
+      console.error("Contact submission rate limit requires the platform client IP header.");
+      return json(503, { error: "The contact form is temporarily unavailable." });
+    }
+
+    const hmacKey = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(serviceRoleKey),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+    const ipDigest = await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(clientIp));
+    const ipHash = Array.from(new Uint8Array(ipDigest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const { data: canSubmit, error: rateLimitError } = await supabase.rpc("consume_contact_submission", {
+      p_ip_hash: ipHash,
+    });
+    if (rateLimitError) throw rateLimitError;
+    if (!canSubmit) {
+      return json(429, { error: "Too many messages. Please try again in 15 minutes." });
+    }
+
     const { data: siteSettings, error: settingsError } = await supabase
       .from("storefront_site_settings_composed_v")
       .select("brand_support_email,theme_primary,theme_primary_light,theme_secondary,theme_accent,theme_dark")
