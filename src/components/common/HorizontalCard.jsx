@@ -26,7 +26,7 @@ const richTextToPlainText = (value) => {
 
 function HorizontalCard({
   image,
-  imageAlt = "card-image",
+  imageAlt = "",
   title,
   subtitle,
   description,
@@ -72,16 +72,9 @@ function HorizontalCard({
   const triggerCardNavigation = () => {
     if (isInternalRoute) {
       navigate(buttonLink);
-      return;
-    }
-    if (isAnchorLink) {
-      const target = document.querySelector(buttonLink);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
-      return;
-    }
-    if (isExternalLink) {
+    } else if (isAnchorLink) {
+      document.querySelector(buttonLink)?.scrollIntoView({ behavior: "smooth" });
+    } else if (isExternalLink) {
       window.open(buttonLink, "_blank", "noopener,noreferrer");
     }
   };
@@ -94,17 +87,6 @@ function HorizontalCard({
     if (interactiveTarget && interactiveTarget !== event.currentTarget) {
       return;
     }
-    triggerCardNavigation();
-  };
-
-  const handleCardKeyDown = (event) => {
-    if (!canClickCard) {
-      return;
-    }
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-    event.preventDefault();
     triggerCardNavigation();
   };
 
@@ -198,12 +180,9 @@ function HorizontalCard({
   return (
     <div
       className={`relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/5 shadow-xl shadow-lg backdrop-blur transition-all duration-300 ease-in-out md:flex-row ${
-        canClickCard ? "cursor-pointer hover:-translate-y-1 hover:border-[var(--site-brand-primary)] hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-[var(--site-brand-primary)]" : ""
+        canClickCard ? "cursor-pointer hover:-translate-y-1 hover:border-[var(--site-brand-primary)] hover:shadow-2xl" : ""
       }`}
-      onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
-      role={canClickCard ? "link" : undefined}
-      tabIndex={canClickCard ? 0 : undefined}
+      onClick={canClickCard ? handleCardClick : undefined}
     >
       <ProductRibbon label={saleRibbonLabel || (isCardFree ? "FREE" : "")} />
       <div className="h-48 w-full shrink-0 md:h-auto md:w-2/5">
@@ -280,24 +259,21 @@ function HorizontalCard({
           {buttonLink && (
             <>
               {isInternalRoute ? (
-                <Link to={buttonLink} className="inline-block">
-                  <button className="flex items-center gap-2 border-none bg-transparent text-sm font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-base">
-                    {buttonText}
-                    <ArrowRight className="h-3 w-3 md:h-4 md:w-4" />
-                  </button>
+                <Link to={buttonLink} aria-label={`${buttonText} for ${title}`} className="inline-flex items-center gap-2 border-none bg-transparent text-sm font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-base">
+                  {buttonText}
+                  <ArrowRight className="h-3 w-3 md:h-4 md:w-4" aria-hidden="true" />
                 </Link>
               ) : (
                 <a
                   href={buttonLink}
                   onClick={handleAnchorClick}
+                  aria-label={`${buttonText} for ${title}`}
                   target={isExternalLink ? "_blank" : undefined}
                   rel={isExternalLink ? "noopener noreferrer" : undefined}
-                  className="inline-block"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-base"
                 >
-                  <button className="flex items-center gap-2 border-none bg-transparent text-sm font-medium text-[var(--site-brand-primary-text)] transition-colors hover:text-[var(--site-brand-accent-text)] md:text-base">
-                    {buttonText}
-                    <ArrowRight className="h-3 w-3 md:h-4 md:w-4" />
-                  </button>
+                  {buttonText}
+                  <ArrowRight className="h-3 w-3 md:h-4 md:w-4" aria-hidden="true" />
                 </a>
               )}
             </>
