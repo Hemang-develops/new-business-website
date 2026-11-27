@@ -68,7 +68,7 @@ const NewsletterUnsubscribe = () => {
   };
 
   return (
-    <div className="storefront-theme min-h-screen px-6 py-20">
+    <main className="storefront-theme min-h-screen px-6 py-20">
       <div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] shadow-2xl backdrop-blur-xl">
         <div className="border-b border-[var(--site-border)] bg-[var(--site-background)]/20 p-8 md:p-10">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]">
@@ -129,7 +129,7 @@ const NewsletterUnsubscribe = () => {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

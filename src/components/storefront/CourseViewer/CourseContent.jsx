@@ -6,6 +6,7 @@ import Comments from '@/components/Comments';
 
 const CourseContent = ({ item, onComplete, onNextItem, nextItem, onLikeItem, onDislikeItem }) => {
     const [isIssueReportDialogOpen, setIsIssueReportDialogOpen] = useState(false);
+    const issueReportDialogRef = React.useRef(null);
     const [issueReportForm, setIssueReportForm] = React.useState({
       issue: '',
       issueDescription: '',
@@ -26,6 +27,11 @@ const CourseContent = ({ item, onComplete, onNextItem, nextItem, onLikeItem, onD
     const closeIssueReportDialog = () => {
       setIsIssueReportDialogOpen(false);
     };
+    React.useEffect(() => {
+      const dialog = issueReportDialogRef.current;
+      if (isIssueReportDialogOpen && dialog && !dialog.open) dialog.showModal();
+      if (!isIssueReportDialogOpen && dialog?.open) dialog.close();
+    }, [isIssueReportDialogOpen]);
   if (!item) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-[var(--site-text-muted)] p-10">
@@ -195,23 +201,20 @@ const CourseContent = ({ item, onComplete, onNextItem, nextItem, onLikeItem, onD
         </div>
       </div>
       {isIssueReportDialogOpen && (
-        <div
-          className="fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto bg-[var(--site-background)]/65 p-4 backdrop-contrast-50"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeIssueReportDialog();
-          }}
+        <dialog
+          ref={issueReportDialogRef}
+          aria-labelledby="course-issue-report-title"
+          onCancel={(event) => { event.preventDefault(); closeIssueReportDialog(); }}
+          onClick={(event) => { if (event.target === event.currentTarget) closeIssueReportDialog(); }}
+          className="fixed inset-0 z-[9999] m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto border-0 bg-transparent p-0 backdrop:bg-[var(--site-background)]/65"
         >
           <form
             onSubmit={handleIssueReportSubmit}
             className="w-full max-w-xl rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)] p-5 text-[var(--site-text-muted)] shadow-2xl shadow-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="profile-edit-title"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 id="profile-edit-title" className="mt-2 text-2xl font-semibold text-[var(--site-text)]">
+                <h3 id="course-issue-report-title" className="mt-2 text-2xl font-semibold text-[var(--site-text)]">
                   Report an issue
                 </h3>
               </div>
@@ -219,19 +222,17 @@ const CourseContent = ({ item, onComplete, onNextItem, nextItem, onLikeItem, onD
                 type="button"
                 onClick={closeIssueReportDialog}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-border)] text-[var(--site-text-muted)] transition hover:border-[var(--site-brand-primary)] hover:text-[var(--site-text)]"
-                aria-label="Close profile editor"
+                aria-label="Close issue report"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="mt-6 flex flex-col gap-4">
-              <label className="block space-y-2">
-                <span className="text-sm text-[var(--site-text-muted)]">
-                  Select an issue you'd like to report
-                </span>
+              <fieldset className="space-y-2">
+                <legend className="text-sm text-[var(--site-text-muted)]">Select an issue you'd like to report</legend>
 
-                <div className="flex flex-col gap-2 mt-2">
+                <div className="mt-2 flex flex-col gap-2">
                   {[
                     "content-improvement",
                     "video-issues",
@@ -260,7 +261,7 @@ const CourseContent = ({ item, onComplete, onNextItem, nextItem, onLikeItem, onD
                     </label>
                   ))}
                 </div>
-              </label>
+              </fieldset>
             </div> 
 
             <div className="mt-4 space-y-4">
@@ -294,7 +295,7 @@ const CourseContent = ({ item, onComplete, onNextItem, nextItem, onLikeItem, onD
               </button>
             </div>
           </form>
-        </div>
+        </dialog>
       )}
       <div className="mt-16">
         <Comments pageType="course_item" pageId={item.id} moduleId={item.moduleId} />

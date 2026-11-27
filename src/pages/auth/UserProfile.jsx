@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BookOpen, Camera, Check, LogOut, Pencil, ShoppingBag, Video, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -64,6 +64,7 @@ const UserProfile = () => {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const editDialogRef = useRef(null);
 
   const displayName = useMemo(
     () => [profileData.firstName, profileData.lastName].filter(Boolean).join(" ").trim() || user?.name || "Your profile",
@@ -93,17 +94,10 @@ const UserProfile = () => {
   }, [requestedTab]);
 
   useEffect(() => {
-    if (!isEditOpen) return;
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isProfileSaving) {
-        setIsEditOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isEditOpen, isProfileSaving]);
+    const dialog = editDialogRef.current;
+    if (isEditOpen && dialog && !dialog.open) dialog.showModal();
+    if (!isEditOpen && dialog?.open) dialog.close();
+  }, [isEditOpen]);
 
   useEffect(() => {
     return () => {
@@ -343,19 +337,16 @@ const UserProfile = () => {
       </div>
 
       {isEditOpen && (
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[var(--site-background)]/65 p-4 backdrop-contrast-50"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeEditDialog();
-          }}
+        <dialog
+          ref={editDialogRef}
+          aria-labelledby="profile-edit-title"
+          onCancel={(event) => { event.preventDefault(); closeEditDialog(); }}
+          onClick={(event) => { if (event.target === event.currentTarget) closeEditDialog(); }}
+          className="fixed inset-0 z-[9999] m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto border-0 bg-transparent p-0 backdrop:bg-[var(--site-background)]/65"
         >
           <form
             onSubmit={handleProfileSave}
-            className="w-full max-w-xl rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)] p-5 text-[var(--site-text-muted)] shadow-2xl shadow-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="profile-edit-title"
+            className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-background)] p-5 text-[var(--site-text-muted)] shadow-2xl shadow-lg"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -462,7 +453,7 @@ const UserProfile = () => {
               </button>
             </div>
           </form>
-        </div>
+        </dialog>
       )}
     </div>
   );

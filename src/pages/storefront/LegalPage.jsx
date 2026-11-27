@@ -5,6 +5,7 @@ const LegalPage = ({ title, intro, sections = [], docUrl = null, content = "" })
   const embedded = new URLSearchParams(useLocation().search).get("embedded") === "1";
   return (
     <div className="storefront-theme min-h-screen">
+      <main>
       <div className={`mx-auto flex max-w-4xl flex-col px-6 ${embedded ? "py-4" : "py-16"} sm:px-8 lg:px-10`}>
         {!embedded && <Link
           to="/"
@@ -60,6 +61,7 @@ const LegalPage = ({ title, intro, sections = [], docUrl = null, content = "" })
           )}
         </div>
       </div>
+      </main>
     </div>
   );
 };

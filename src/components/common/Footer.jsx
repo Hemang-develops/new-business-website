@@ -74,7 +74,8 @@ const Footer = () => {
 
       {/* Large Background Watermark */}
       <div
-        className="pointer-events-none absolute bottom-[-4rem] left-1/2 h-[22rem] w-full -translate-x-1/2 overflow-hidden text-center text-[clamp(8rem,25vw,26rem)] font-black uppercase tracking-[-0.05em] text-[var(--site-text-muted)] select-none leading-none"
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[-4rem] left-1/2 h-[22rem] w-full -translate-x-1/2 overflow-hidden text-center text-[clamp(8rem,25vw,26rem)] font-black uppercase tracking-[-0.05em] text-[var(--site-text-muted)] opacity-[0.08] select-none leading-none"
         style={{ maskImage: 'linear-gradient(to bottom, transparent, black 60%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 60%)' }}
       >
         {siteSettings.brand.navTitle || "NEHAL"}
@@ -125,32 +126,22 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="relative flex flex-col gap-6 border-t border-[var(--site-border)] pt-10 text-[13px] font-medium text-[var(--site-text-muted)] sm:flex-row sm:items-center sm:justify-between">
+      </div>
+      {/* Bottom Bar */}
+      <div className="relative z-10 border-t border-[var(--site-border)] bg-[var(--site-background)]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-6 text-[13px] font-medium text-[var(--site-text-muted)] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
-            <span className="text-[var(--site-text-muted)] whitespace-nowrap">© {new Date().getFullYear()} {siteSettings.brand.fullTitle}</span>
-            <Link to={siteSettings.footer.termsHref} className="transition-colors hover:text-[var(--site-brand-primary-text)]">
+            <span className="whitespace-nowrap">© {new Date().getFullYear()} {siteSettings.brand.fullTitle}</span>
+            <Link to="/terms-of-service" className="transition-colors hover:text-[var(--site-brand-primary-text)]">
               {siteSettings.footer.termsLabel}
             </Link>
-            <Link to={siteSettings.footer.privacyHref} className="transition-colors hover:text-[var(--site-brand-primary-text)]">
+            <Link to="/privacy-policy" className="transition-colors hover:text-[var(--site-brand-primary-text)]">
               {siteSettings.footer.privacyLabel}
             </Link>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] px-4 py-2 text-[var(--site-text-muted)] transition-all hover:bg-[var(--site-surface)]/[0.05] hover:border-[var(--site-border)]">
-            <div className="relative flex h-2 w-2">
-              <style>{`
-                @keyframes smooth-pulse {
-                  0%, 100% { transform: scale(1); opacity: 0.8; }
-                  50% { transform: scale(2); opacity: 0; }
-                }
-              `}</style>
-              <span
-                className="absolute inline-flex h-full w-full rounded-full bg-[var(--site-brand-primary)]"
-                style={{ animation: 'smooth-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' }}
-              />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--site-brand-primary)] shadow-lg" />
-            </div>
+          <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/[0.02] px-4 py-2 sm:self-auto">
+            <span aria-hidden="true" className="size-2 rounded-full bg-[var(--site-brand-primary)]" />
             <span className="tracking-wide">{siteSettings.footer.statusLabel}</span>
           </div>
         </div>

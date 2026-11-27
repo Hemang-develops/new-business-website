@@ -152,8 +152,9 @@ const Contact = () => {
 
               <form className="space-y-6" onSubmit={handleSubmit}>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Name</label>
+                  <label htmlFor="contact-name" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Name</label>
                   <Input
+                    id="contact-name"
                     type="text"
                     name="name"
                     required
@@ -165,8 +166,9 @@ const Contact = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Email</label>
+                  <label htmlFor="contact-email" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Email</label>
                   <Input
+                    id="contact-email"
                     type="email"
                     name="email"
                     required
@@ -178,11 +180,12 @@ const Contact = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Desired Support (optional)</label>
+                  <label htmlFor="contact-support" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Desired Support (optional)</label>
                   {isLoading ? (
                     <Skeleton className="h-12 w-full rounded-xl" />
                   ) : (
                     <select
+                      id="contact-support"
                       name="support"
                       value={formValues.support}
                       onChange={handleChange}
@@ -197,14 +200,16 @@ const Contact = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Message</label>
+                  <label htmlFor="contact-message" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--site-text)] ml-1">Message</label>
                   <Textarea
+                    id="contact-message"
                     name="message"
                     rows={4}
                     required
                     value={formValues.message}
                     onChange={handleChange}
                     className="border-[var(--site-border)] bg-[var(--site-surface)]/[0.03] rounded-2xl focus-visible:border-[var(--site-brand-primary)] focus-visible:ring-[var(--site-brand-primary)]/10 transition-all"
+                    style={{ scrollMarginBottom: "9rem" }}
                     placeholder="Tell me about the future you are calling in."
                   />
                 </div>
@@ -219,7 +224,7 @@ const Contact = () => {
               </form>
 
               {submissionState.message && (
-                <div className={`mt-6 p-4 rounded-xl text-center text-xs font-bold uppercase tracking-wider ${
+                <div role={submissionState.status === "error" ? "alert" : "status"} aria-live={submissionState.status === "error" ? "assertive" : "polite"} className={`mt-6 p-4 rounded-xl text-center text-xs font-bold uppercase tracking-wider ${
                   submissionState.status === 'success' ? 'bg-[var(--site-brand-primary)]/10 text-[var(--site-brand-primary-text)]' : 'bg-[var(--site-brand-accent)]/10 text-[var(--site-brand-accent-text)]'
                 }`}>
                   {submissionState.message}

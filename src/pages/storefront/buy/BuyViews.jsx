@@ -493,7 +493,7 @@ export const BuyDetailView = ({ item, checkoutStatus, isVerifiedPayment = false,
   const canClaimFree = !isExternal && isFree && !isLoadingCourse && !hasActiveCourseAccess && !isClaimedLocally;
 
   return (
-    <main className="relative z-10">
+    <main className={`relative z-10 ${canStartCheckout || canClaimFree || isExternal ? "pb-32 sm:pb-28" : ""}`}>
       <section
         className="storefront-screen-section relative min-h-screen min-h-[100svh] items-center bg-[var(--site-background)] px-6"
       >

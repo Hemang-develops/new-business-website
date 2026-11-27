@@ -90,8 +90,9 @@ const MyCoursesPage = ({ embedded = false }) => {
   const activeCourseCount = courses.filter((course) => course.isActive).length;
   const expiredCourseCount = Math.max(0, courses.length - activeCourseCount);
 
+  const Content = embedded ? "section" : "main";
   const content = (
-    <main ref={pageRef} className={embedded ? "h-full" : "mx-auto max-w-5xl py-28"}>
+    <Content ref={pageRef} aria-labelledby={embedded ? "my-courses-title" : undefined} className={embedded ? "h-full" : "mx-auto max-w-5xl py-28"}>
       <div className={embedded ? "rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)]/[0.04] p-5 shadow-2xl shadow-lg" : ""}>
         <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
           <div className="min-w-0">
@@ -99,7 +100,7 @@ const MyCoursesPage = ({ embedded = false }) => {
               Learning portal
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h1 className={embedded ? "text-2xl font-semibold text-[var(--site-text)]" : "text-3xl font-semibold text-[var(--site-text)] sm:text-4xl"}>
+              <h1 id="my-courses-title" className={embedded ? "text-2xl font-semibold text-[var(--site-text)]" : "text-3xl font-semibold text-[var(--site-text)] sm:text-4xl"}>
                 My Courses
               </h1>
               {courses.length !== 0 && <span className="rounded-full border border-[var(--site-brand-primary)]/30 bg-[var(--site-brand-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--site-brand-primary-text)]">
@@ -300,7 +301,7 @@ const MyCoursesPage = ({ embedded = false }) => {
           )}
         </div>
       </div>
-    </main>
+    </Content>
   );
 
   if (embedded) {

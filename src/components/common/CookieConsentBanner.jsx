@@ -45,8 +45,8 @@ const CookieConsentBanner = () => {
   if (!isVisible) return null;
 
   return (
-    <div className={`storefront-theme fixed bottom-0 left-0 right-0 z-[60] transition-all duration-500 ease-out ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`}>
-      <div className="border-t border-[var(--site-border)] bg-gradient-to-r from-[var(--site-brand-primary)]/95 to-[var(--site-brand-primary)]/95 px-5 py-4 backdrop-blur-xl sm:px-8 lg:px-10">
+    <section aria-label="Cookie notice" className="storefront-theme relative">
+      <div className="border-t border-[var(--site-border)] bg-[var(--site-brand-primary)] px-5 py-4 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-5xl flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--site-brand-primary)]/15 flex-shrink-0">
@@ -59,19 +59,19 @@ const CookieConsentBanner = () => {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
-            <a href="/cookie-policy" className="text-sm font-medium text-[var(--site-brand-primary-text)] transition hover:text-[var(--site-brand-accent-text)] underline underline-offset-2">
+            <a href="/cookie-policy" className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--site-on-primary)] transition hover:text-[var(--site-on-primary)] underline underline-offset-2">
               Cookie settings
             </a>
             <button
               onClick={handleAccept}
-              className="rounded-full bg-[var(--site-brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]"
+              className="min-h-11 rounded-full bg-[var(--site-brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--site-on-primary)] transition hover:bg-[var(--site-brand-primary)]"
             >
               Accept all
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

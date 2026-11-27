@@ -28,6 +28,23 @@ const ErrorPage = lazy(() => import('./pages/storefront/ErrorPage').then((module
 function RouteScrollController() {
   const location = useLocation();
 
+  useEffect(() => {
+    const path = location.pathname;
+    const pageName = path.startsWith('/admin') ? 'Admin' :
+      path.startsWith('/sign-in') ? 'Sign in' :
+      path.startsWith('/sign-up') ? 'Create account' :
+      path.startsWith('/courses/access') ? 'Course access' :
+      path.startsWith('/buy') ? 'Shop' :
+      path.startsWith('/offerings') ? 'Programs' :
+      path === '/privacy-policy' ? 'Privacy policy' :
+      path === '/terms-of-service' ? 'Terms of service' :
+      path === '/cookie-policy' ? 'Cookie policy' :
+      path === '/unsubscribe' ? 'Newsletter preferences' :
+      path === '/thank-you' ? 'Thank you' :
+      path === '/' ? 'Home' : 'Page not found';
+    document.title = `${pageName} | Nehal Patel`;
+  }, [location.pathname]);
+
   useLayoutEffect(() => {
     const shouldResetScroll =
       location.pathname.startsWith('/buy') ||
@@ -96,9 +113,10 @@ function App() {
                 <RouteScrollController />
                 <LoggerContextBinder />
                 <div className="flex flex-col min-h-screen">
+                  <a className="skip-link" href="#main-content">Skip to main content</a>
                   <CookieConsentBanner />
                   <CurrentOfferPopup />
-                  <main className="flex-1">
+                  <div id="main-content" tabIndex={-1} className="flex-1">
                     <Routes>
                     <Route
                       path="/"
@@ -214,7 +232,7 @@ function App() {
                       }
                     />
                   </Routes>
-                </main>
+                  </div>
               </div>
             </Router>
           </GlobalErrorBoundary>

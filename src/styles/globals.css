@@ -21,6 +21,29 @@ body {
   background: var(--site-background);
 }
 
+/* Keep keyboard focus visible consistently, including controls with local outline resets. */
+:focus-visible {
+  outline: 2px solid var(--site-text) !important;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: var(--site-surface);
+  color: var(--site-text);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 /* Smooth transitions */
 a, button {
   @apply transition-colors duration-200;
@@ -294,6 +317,10 @@ input:-webkit-autofill:active{
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   .storefront-theme *,
   .storefront-theme *::before,
   .storefront-theme *::after {

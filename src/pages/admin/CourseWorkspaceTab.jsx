@@ -199,6 +199,8 @@ const CoursesTab = ({ state, actions }) => {
   const [confirmation, setConfirmation] = useState(null);
   const [pendingLeave, setPendingLeave] = useState(null);
   const savedDraftRef = useRef(null);
+  const pendingLeaveDialogRef = useRef(null);
+  const confirmationDialogRef = useRef(null);
   const {
     courseItems,
     courseModules,
@@ -251,6 +253,18 @@ const CoursesTab = ({ state, actions }) => {
   const coursePageSize = 10;
   const currentCoursePageIndex = Math.min(coursePageIndex, Math.max(0, Math.ceil(filteredCourses.length / coursePageSize) - 1));
   const paginatedCourses = filteredCourses.slice(currentCoursePageIndex * coursePageSize, (currentCoursePageIndex + 1) * coursePageSize);
+
+  useEffect(() => {
+    const dialog = pendingLeaveDialogRef.current;
+    if (pendingLeave && dialog && !dialog.open) dialog.showModal();
+    if (!pendingLeave && dialog?.open) dialog.close();
+  }, [pendingLeave]);
+
+  useEffect(() => {
+    const dialog = confirmationDialogRef.current;
+    if (confirmation && dialog && !dialog.open) dialog.showModal();
+    if (!confirmation && dialog?.open) dialog.close();
+  }, [confirmation]);
 
   useEffect(() => {
     setCoursePageIndex(0);
@@ -604,8 +618,8 @@ const CoursesTab = ({ state, actions }) => {
       )}
 
       {pendingLeave ? (
-        <div className="fixed inset-0 z-90 flex items-center justify-center bg-[var(--site-background)]/70 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="course-unsaved-title" className="w-full max-w-md rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5 shadow-2xl">
+        <dialog ref={pendingLeaveDialogRef} onCancel={(event) => { event.preventDefault(); setPendingLeave(null); }} className="fixed inset-0 z-[90] m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto border-0 bg-transparent p-0 backdrop:bg-[var(--site-background)]/70">
+          <section aria-labelledby="course-unsaved-title" className="rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div><h3 id="course-unsaved-title" className="text-lg font-semibold text-[var(--site-text)]">Unsaved course changes</h3><p className="mt-2 text-sm leading-relaxed text-[var(--site-text-muted)]">Save your edits before leaving, discard them, or stay in the course workspace.</p></div>
               <button type="button" onClick={() => setPendingLeave(null)} aria-label="Close" className="rounded-md p-1.5 text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5 hover:text-[var(--site-text)]"><X className="h-4 w-4" /></button>
@@ -616,12 +630,12 @@ const CoursesTab = ({ state, actions }) => {
               <button type="button" onClick={saveAndLeave} disabled={isSavingCourse} className="rounded-lg bg-[var(--site-brand-primary)] px-3 py-2 text-sm font-semibold text-[var(--site-on-primary)] hover:bg-[var(--site-brand-primary)] disabled:opacity-50">{isSavingCourse ? "Saving..." : "Save and leave"}</button>
             </div>
           </section>
-        </div>
+        </dialog>
       ) : null}
 
       {confirmation ? (
-        <div className="fixed inset-0 z-90 flex items-center justify-center bg-[var(--site-background)]/70 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="course-confirm-title" className="w-full max-w-md rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5 shadow-2xl">
+        <dialog ref={confirmationDialogRef} onCancel={(event) => { event.preventDefault(); setConfirmation(null); }} className="fixed inset-0 z-[90] m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto border-0 bg-transparent p-0 backdrop:bg-[var(--site-background)]/70">
+          <section aria-labelledby="course-confirm-title" className="rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div><h3 id="course-confirm-title" className="text-lg font-semibold text-[var(--site-text)]">{confirmation.title}</h3><p className="mt-2 text-sm leading-relaxed text-[var(--site-text-muted)]">{confirmation.message}</p></div>
               <button type="button" onClick={() => setConfirmation(null)} aria-label="Cancel" className="rounded-md p-1.5 text-[var(--site-text-muted)] hover:bg-[var(--site-surface)]/5 hover:text-[var(--site-text)]"><X className="h-4 w-4" /></button>
@@ -631,7 +645,7 @@ const CoursesTab = ({ state, actions }) => {
               <button type="button" onClick={handleConfirmation} className={`rounded-lg px-3 py-2 text-sm font-semibold ${confirmation.confirmLabel?.startsWith("Delete") ? "bg-[var(--site-brand-accent)] text-[var(--site-on-accent)] hover:bg-[var(--site-brand-accent)]" : "bg-[var(--site-brand-primary)] text-[var(--site-on-primary)] hover:bg-[var(--site-brand-primary)]"}`}>{confirmation.confirmLabel}</button>
             </div>
           </section>
-        </div>
+        </dialog>
       ) : null}
     </section>
   );
