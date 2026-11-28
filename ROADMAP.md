@@ -96,3 +96,16 @@ Courses --->
                      |                                                    |----------> Modules-----------
                      |                                                    |                             
                      |--> Drip content (access in interval of days)-------|       
+
+## Checkout consent copy and Razorpay test data
+
+### Consent copy
+
+I acknowledge that Nehal Patel is a manifestation coach and energy reader, not a licensed mental health professional. The services provided are for spiritual and personal development purposes only and are not a substitute for professional mental health, medical, or legal advice. I understand that I am fully responsible for any decisions I make following the session.
+I understand and agree that all sales are final, and no refunds will be issued under any circumstances.
+Keep me in the circle — occasional letters from Nehal about new offerings, spells, and openings. Optional; unsubscribe anytime.
+
+### Razorpay test data
+
+- Test card: `4100 2800 0000 1007`; CVV `123`; expiry `12/26`.
+- Test UPI: `test@razorpay`.
