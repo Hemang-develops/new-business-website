@@ -1024,6 +1024,7 @@ const CatalogAdmin = () => {
   const {
     handleCreateOffering,
     handleCreateSection,
+    handleDeleteOffering,
     handleSaveGlobalContent,
     handleSaveOffering,
     handleSaveFaqs,
@@ -1033,6 +1034,7 @@ const CatalogAdmin = () => {
     handleSaveSiteSettings,
     isCreatingOffering,
     isCreatingSection,
+    isDeletingOffering,
     isSavingGlobal,
     isSavingFaqs,
     isSavingCommentsEnabled,
@@ -1074,6 +1076,7 @@ const CatalogAdmin = () => {
     editor,
     isCreatingOffering,
     isCreatingSection,
+    isDeletingOffering,
     isSavingOffering,
     isSavingSection,
     newOffering,
@@ -1094,6 +1097,7 @@ const CatalogAdmin = () => {
   const productsActions = {
     handleCreateOffering,
     handleCreateSection,
+    handleDeleteOffering,
     handleHeroImageUpload,
     handleOfferingDeliveryUpload,
     handleOfferingImageUpload,

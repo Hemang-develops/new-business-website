@@ -621,11 +621,17 @@ export default function useCatalogAdminSaves({
   };
 
   const handleDeleteOffering = async (offeringId) => {
-    if (!offeringId) return;
+    if (!offeringId) return false;
     setIsDeletingOffering(true);
     setStatus({ type: "idle", message: "" });
     try {
-      await supabase.from(checkoutConfigsTable).delete().eq("product_id", offeringId);
+      const { error: checkoutConfigError } = await supabase
+        .from(checkoutConfigsTable)
+        .delete()
+        .eq("product_id", offeringId);
+      if (checkoutConfigError) {
+        throw checkoutConfigError;
+      }
       const { error } = await supabase.from(offeringsTable).delete().eq("id", offeringId);
       if (error) {
         if (error.code === "23503") {
@@ -641,8 +647,10 @@ export default function useCatalogAdminSaves({
         setSelectedOfferingId("");
       }
       setStatus({ type: "success", message: "Product deleted successfully." });
+      return true;
     } catch (error) {
       setStatus({ type: "error", message: error?.message || "Unable to delete product." });
+      return false;
     } finally {
       setIsDeletingOffering(false);
     }

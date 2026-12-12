@@ -1470,8 +1470,10 @@ const ProductsTab = ({ state, actions }) => {
                 type="button"
                 disabled={isDeletingOffering}
                 onClick={async () => {
-                  await handleDeleteOffering(deleteCandidate.id);
-                  setDeleteCandidate(null);
+                  const deleted = await handleDeleteOffering(deleteCandidate.id);
+                  if (deleted) {
+                    setDeleteCandidate(null);
+                  }
                 }}
                 className="rounded-xl bg-[var(--site-brand-accent)] px-4 py-2 text-xs font-semibold text-[var(--site-on-accent)] shadow transition hover:bg-[var(--site-brand-accent)] disabled:opacity-50"
               >
